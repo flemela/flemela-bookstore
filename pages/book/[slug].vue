@@ -215,11 +215,11 @@ const activePricing = computed(() => {
 });
 
 const primaryImage = computed(() => {
-  if (!book.value) return 'https://www.thesunrisebookstore.com/images/book-placeholder.svg';
+  if (!book.value) return 'https://www.flemelabookstore.com/images/book-placeholder.svg';
   const rawImg = book.value.images?.[0];
-  if (!rawImg) return (book.value as any).cover_image_url || 'https://www.thesunrisebookstore.com/images/book-placeholder.svg';
+  if (!rawImg) return (book.value as any).cover_image_url || 'https://www.flemelabookstore.com/images/book-placeholder.svg';
   if (typeof rawImg === 'string') return rawImg;
-  return rawImg.image_url || (book.value as any).cover_image_url || 'https://www.thesunrisebookstore.com/images/book-placeholder.svg';
+  return rawImg.image_url || (book.value as any).cover_image_url || 'https://www.flemelabookstore.com/images/book-placeholder.svg';
 });
 
 function formatCurrency(val: number): string {

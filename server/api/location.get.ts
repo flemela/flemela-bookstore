@@ -18,7 +18,7 @@ export interface PublicHubLocation {
 }
 
 const FALLBACK: PublicHubLocation = {
-  name: 'The Sunrise Bookstore Main Hub (Diamond Mall)',
+  name: 'Flemela Bookstore Main Hub (Diamond Mall)',
   lat: -1.2612,
   lng: 36.8167,
   address_text: 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',

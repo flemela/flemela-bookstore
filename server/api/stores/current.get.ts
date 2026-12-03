@@ -19,6 +19,7 @@ export interface PublicStoreMetadata {
   hero_subheadline: string | null;
   hero_cta_label: string | null;
   mpesa_verified: boolean;
+  paystack_enabled: boolean;
 }
 
 export default defineEventHandler(async () => {
@@ -42,6 +43,7 @@ export default defineEventHandler(async () => {
       hero_subheadline: 'Discover handpicked literature, timeless philosophy, and rigorous business knowledge.',
       hero_cta_label: 'Explore Catalog',
       mpesa_verified: true,
+      paystack_enabled: false,
     };
   }
 });

@@ -83,7 +83,7 @@ const defaultSlides: CarouselSlide[] = [
     id: 'default-slide-1',
     coverImage: '/images/hero-cover.jpg',
     ctaLink: '#catalog-results',
-    title: 'The Sunrise Bookstore Collection',
+    title: 'Flemela Bookstore Collection',
     isRemote: false,
   },
   {

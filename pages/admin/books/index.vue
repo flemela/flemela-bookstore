@@ -1,4 +1,4 @@
-<!-- pages/admin/books/index.vue (The Sunrise Bookstore) -->
+<!-- pages/admin/books/index.vue (Flemela Bookstore) -->
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import {

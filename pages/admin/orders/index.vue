@@ -45,6 +45,9 @@ interface AdminOrder {
   payment_method: string;
   payment_status: 'pending' | 'paid' | 'failed';
   payment_reference: string | null;
+  paystack_status?: string | null;
+  paystack_requires_review?: boolean | null;
+  paystack_gateway_response?: string | null;
   total: string;
   delivery_type: 'delivery' | 'pickup';
   delivery_fee: string;
@@ -120,6 +123,23 @@ async function handleApprovePayment(orderId: string): Promise<void> {
     await refresh();
   } catch (err: any) {
     pushToast({ message: err.data?.message || 'Failed to approve payment', variant: 'error' });
+  } finally {
+    updatingOrderId.value = null;
+  }
+}
+
+// Re-verify a pending Paystack payment against Paystack (webhook may have missed it)
+async function handleVerifyPaystack(orderId: string): Promise<void> {
+  updatingOrderId.value = orderId;
+  try {
+    await $fetch(`/api/admin/orders/${orderId}/paystack-verify`, {
+      method: 'POST',
+      body: {},
+    });
+    pushToast({ message: 'Paystack payment re-verified against the provider.', variant: 'success' });
+    await refresh();
+  } catch (err: any) {
+    pushToast({ message: err.data?.message || err.statusMessage || 'Failed to verify Paystack payment', variant: 'error' });
   } finally {
     updatingOrderId.value = null;
   }
@@ -204,6 +224,7 @@ function handleResetFilters(): void {
           <option value="mpesa_manual">Direct M-Pesa Till (Manual)</option>
           <option value="mpesa_cash">Cash on Delivery / Pickup</option>
           <option value="mpesa">Automated STK Push</option>
+          <option value="paystack">Paystack</option>
         </select>
 
         <!-- Fulfillment Status Filter -->
@@ -331,11 +352,19 @@ function handleResetFilters(): void {
                           'bg-amber-100 text-amber-950': order.payment_method === 'mpesa_manual',
                           'bg-slate-100 text-slate-800': order.payment_method === 'mpesa_cash',
                           'bg-emerald-100 text-emerald-950': order.payment_method === 'mpesa' || order.payment_method === 'mpesa_direct',
+                          'bg-indigo-100 text-indigo-950': order.payment_method === 'paystack',
                         }"
                       >
                         <component :is="order.payment_method === 'mpesa_cash' ? CreditCard : Zap" :size="10" />
-                        {{ order.payment_method === 'mpesa_manual' ? 'Direct Till' : (order.payment_method === 'mpesa_cash' ? 'Cash on Delivery' : 'STK Push') }}
+                        {{ order.payment_method === 'mpesa_manual' ? 'Direct Till' : (order.payment_method === 'mpesa_cash' ? 'Cash on Delivery' : (order.payment_method === 'paystack' ? 'Paystack' : 'STK Push')) }}
                       </span>
+
+                      <!-- Paystack review flag -->
+                      <div v-if="order.paystack_requires_review" class="pt-0.5">
+                        <span class="inline-flex items-center gap-1 text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded bg-orange-100 text-orange-950 border border-orange-200">
+                          Requires review
+                        </span>
+                      </div>
 
                       <!-- Customer-Submitted M-Pesa Code Badge -->
                       <div v-if="order.payment_reference" class="pt-0.5">
@@ -403,6 +432,18 @@ function handleResetFilters(): void {
                     >
                       <CheckCircle2 :size="12" class="text-gold-300" />
                       <span>{{ updatingOrderId === order.id ? 'Approving...' : 'Verify Deposit' }}</span>
+                    </button>
+
+                    <!-- Re-verify Pending Paystack Payment -->
+                    <button
+                      v-if="order.payment_status === 'pending' && order.payment_method === 'paystack'"
+                      type="button"
+                      class="bg-indigo-700 hover:bg-indigo-800 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg transition-all inline-flex items-center gap-1.5 shadow-subtle cursor-pointer disabled:opacity-50"
+                      :disabled="updatingOrderId === order.id"
+                      @click="handleVerifyPaystack(order.id)"
+                    >
+                      <RefreshCw :size="12" />
+                      <span>{{ updatingOrderId === order.id ? 'Verifying...' : 'Re-verify Paystack' }}</span>
                     </button>
 
                     <!-- Dispatch Delivery -->

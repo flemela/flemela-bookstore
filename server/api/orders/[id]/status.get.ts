@@ -13,6 +13,11 @@ export interface OrderStatusResponse {
   paymentMethod: string;
   paymentStatus: 'pending' | 'paid' | 'failed';
   mpesaReceiptNumber: string | null;
+  customerEmail: string | null;
+  checkoutRequestId?: string | null;
+  paystackReference?: string | null;
+  paystackAuthorizationUrl?: string | null;
+  paystackAttemptStatus?: string | null;
   deliveryType: 'delivery' | 'pickup';
   deliveryFee: number;
   deliveryConfirmationCode: string | null;
@@ -60,6 +65,11 @@ export default defineEventHandler(async (event) => {
       paymentMethod: order.paymentMethod,
       paymentStatus: order.paymentStatus,
       mpesaReceiptNumber: order.mpesaReceiptNumber || null,
+      customerEmail: order.customerEmail ?? null,
+      checkoutRequestId: order.checkoutRequestId ?? null,
+      paystackReference: order.paystackReference ?? null,
+      paystackAuthorizationUrl: order.paystackAuthorizationUrl ?? null,
+      paystackAttemptStatus: order.paystackAttemptStatus ?? null,
       deliveryType: order.deliveryType,
       deliveryFee: order.deliveryFee || 0,
       deliveryConfirmationCode: order.deliveryConfirmationCode || null,

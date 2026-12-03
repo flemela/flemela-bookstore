@@ -1,4 +1,4 @@
-<!-- components/storefront/FlashSaleStrip.vue (The Sunrise Bookstore) -->
+<!-- components/storefront/FlashSaleStrip.vue (Flemela Bookstore) -->
 <template>
 	<section v-if="books && books.length > 0" id="flash-sale"
 		class="relative py-2 sm:py-2.5 select-none overflow-hidden"

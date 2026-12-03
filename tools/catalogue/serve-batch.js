@@ -4,7 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const [, , dir, port = '8765'] = process.argv;
-const ORIGIN = 'https://www.thesunrisebookstore.com';
+const ORIGIN = 'https://www.flemelabookstore.com';
 
 http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', ORIGIN);

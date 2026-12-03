@@ -9,7 +9,7 @@ import type { Book } from '~/types';
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
-  const baseUrl = 'https://www.thesunrisebookstore.com';
+  const baseUrl = 'https://www.flemelabookstore.com';
   const storeSlug = config.public.storeSlug || 'flemela';
 
   let books: Book[] = [];

@@ -41,7 +41,7 @@ function handleSubmit(): void {
   isSubmitting.value = true;
 
   const lines = [
-    `*📚 The Sunrise Bookstore — Custom Book Request*`,
+    `*📚 Flemela Bookstore — Custom Book Request*`,
     `Book Title: ${title.value.trim()}`,
     author.value.trim() ? `Author: ${author.value.trim()}` : null,
     `Preferred Format: ${preferredFormat.value === 'hardcopy' ? 'PHYSICAL HARDCOPY' : (preferredFormat.value === 'ebook' ? 'EBOOK (PDF/EPUB)' : 'EITHER / ANY')}`,

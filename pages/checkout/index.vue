@@ -73,7 +73,8 @@ const landmark = ref('');
 const houseNumber = ref('');
 const notes = ref('');
 const mpesaCode = ref('');
-const paymentMethod = ref<'mpesa_manual' | 'mpesa' | 'mpesa_cash'>('mpesa_manual');
+const paymentMethod = ref<'mpesa_manual' | 'mpesa' | 'mpesa_cash' | 'paystack'>('mpesa_manual');
+const paystackEnabled = computed(() => Boolean(storeMetadata.value?.paystack_enabled));
 
 // Store Till Number
 const STORE_TILL_NUMBER = '174379';
@@ -146,10 +147,16 @@ const fullDeliveryAddress = computed(() => {
 const isFormValid = computed(() => {
   const hasName = customerName.value.trim().length > 0;
   const hasValidPhone = isValidKenyanPhone(customerPhone.value);
+  const email = customerEmail.value.trim();
+  const hasValidEmail = email.length > 3 && email.includes('@') && email.includes('.');
 
   if (!hasName || !hasValidPhone) return false;
 
   if (paymentMethod.value === 'mpesa_manual' && !mpesaCode.value.trim()) {
+    return false;
+  }
+
+  if (paymentMethod.value === 'paystack' && !hasValidEmail) {
     return false;
   }
 
@@ -180,6 +187,9 @@ const submitButtonLabel = computed(() => {
   }
   if (paymentMethod.value === 'mpesa') {
     return `Pay ${formatCurrency(totalToPay.value)} via M-Pesa`;
+  }
+  if (paymentMethod.value === 'paystack') {
+    return `Pay ${formatCurrency(totalToPay.value)} via Paystack`;
   }
   return `Confirm order • ${formatCurrency(totalToPay.value)}`;
 });
@@ -282,6 +292,8 @@ async function handlePlaceOrder(): Promise<void> {
       success: boolean;
       orderId: string;
       checkoutRequestId?: string;
+      paystackReference?: string | null;
+      paystackAuthorizationUrl?: string | null;
       phone: string;
     }>('/api/checkout', {
       method: 'POST',
@@ -289,6 +301,11 @@ async function handlePlaceOrder(): Promise<void> {
     });
 
     clearCart();
+
+    if (response.paystackAuthorizationUrl) {
+      window.location.href = response.paystackAuthorizationUrl;
+      return;
+    }
 
     await router.push({
       path: '/checkout/confirm',
@@ -593,7 +610,28 @@ async function handlePlaceOrder(): Promise<void> {
 								</div>
 							</label>
 
-							<!-- OPTION C: PAY ON DELIVERY (HARDCOPY ONLY) -->
+							<!-- OPTION C: PAYSTACK HOSTED CHECKOUT -->
+						<label v-if="paystackEnabled"
+							class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
+							:class="paymentMethod === 'paystack'
+                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
+                  : 'border-slate-200 bg-white hover:border-slate-300'">
+							<input type="radio" value="paystack" v-model="paymentMethod" class="sr-only" />
+							<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
+								:class="paymentMethod === 'paystack' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
+								<CreditCard :size="19" />
+							</div>
+							<div>
+								<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
+									Pay with Paystack
+								</strong>
+								<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
+									You will be redirected to Paystack's secure checkout to complete payment. Your email is required.
+								</p>
+							</div>
+						</label>
+
+						<!-- OPTION D: PAY ON DELIVERY (HARDCOPY ONLY) -->
 							<label v-if="hasPhysicalItems"
 								class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
 								:class="paymentMethod === 'mpesa_cash'

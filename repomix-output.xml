@@ -3357,7 +3357,7 @@ const emit = defineEmits<{
 import { buildWhatsAppLink, FLEMELA_WHATSAPP_LOCAL } from '~/utils/phone';
 
 const whatsappUrl = buildWhatsAppLink(
-  'Hello The Sunrise Bookstore, I am reaching out from your website footer.'
+  'Hello Flemela Bookstore, I am reaching out from your website footer.'
 );
 </script>
 
@@ -3430,7 +3430,7 @@ const whatsappUrl = buildWhatsAppLink(
           <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
           <a href="#" class="hover:text-white transition-colors">Copyright</a>
         </div>
-        <p>&copy; 2026 The Sunrise Bookstore • Sarit Centre, Westlands, Nairobi.</p>
+        <p>&copy; 2026 Flemela Bookstore • Sarit Centre, Westlands, Nairobi.</p>
       </div>
     </div>
   </footer>
@@ -4056,7 +4056,7 @@ interface LocationConfig {
 
 // Canonical Diamond Mall / Diamond Plaza Coordinates (Parklands, Nairobi)
 const DIAMOND_MALL_COORDS = {
-  name: 'The Sunrise Bookstore Main Hub (Diamond Mall)',
+  name: 'Flemela Bookstore Main Hub (Diamond Mall)',
   lat: -1.2612,
   lng: 36.8167,
   address_text: 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
@@ -4264,7 +4264,7 @@ async function handleSave(): Promise<void> {
                 <input
                   v-model="form.name"
                   type="text"
-                  placeholder="e.g. The Sunrise Bookstore (Diamond Mall)"
+                  placeholder="e.g. Flemela Bookstore (Diamond Mall)"
                   class="w-full px-3 py-2 border border-ink-border rounded text-xs outline-none focus:border-forest-900"
                 />
               </div>
@@ -4401,7 +4401,7 @@ async function handleSave(): Promise<void> {
 
 <file path="public/robots.txt">
 # =============================================================================
-# The Sunrise Bookstore (www.thesunrisebookstore.com)
+# Flemela Bookstore (www.flemelabookstore.com)
 # Robots Exclusion Protocol (RFC 9309)
 # =============================================================================
 
@@ -4422,7 +4422,7 @@ Disallow: /api/
 Disallow: /server/
 
 # Dedicated XML Sitemap location for Googlebot & Bingbot
-Sitemap: https://www.thesunrisebookstore.com/sitemap.xml
+Sitemap: https://www.flemelabookstore.com/sitemap.xml
 </file>
 
 <file path="server/api/admin/books/[id]/formats/[formatId].delete.ts">
@@ -4965,7 +4965,7 @@ import type { Book } from '~/types';
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
-  const baseUrl = 'https://www.thesunrisebookstore.com';
+  const baseUrl = 'https://www.flemelabookstore.com';
   const storeSlug = config.public.storeSlug || 'flemela';
 
   let books: Book[] = [];
@@ -5134,7 +5134,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [folder, ...flags] = process.argv.slice(2);
 const dryRun = flags.includes('--dry-run');
@@ -5387,7 +5387,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scratch = 'C:/Users/THESUN~1/AppData/Local/Temp/claude/C--Users-The-SunRise-Documents-flemela-bookstore/d609f9c5-3a84-46bb-889b-7e778d363495/scratchpad';
 const flags = process.argv.slice(2);
@@ -5527,7 +5527,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dryRun = process.argv.includes('--dry-run');
 const THROTTLE_WAITS = [15000, 30000, 60000, 120000];
@@ -5672,7 +5672,7 @@ if (!dryRun) console.log(`Backups of every changed CSV: ${BACKUP}`);
 
 import fs from 'node:fs';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const out = process.argv[2] || 'pdf-keys.json';
 const PAGE = 100;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -5736,7 +5736,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scratch = 'C:/Users/THESUN~1/AppData/Local/Temp/claude/C--Users-The-SunRise-Documents-flemela-bookstore/d609f9c5-3a84-46bb-889b-7e778d363495/scratchpad';
 const dryRun = process.argv.includes('--dry-run');
@@ -5876,7 +5876,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [listFile, ...flags] = process.argv.slice(2);
 const dryRun = flags.includes('--dry-run');
@@ -6054,7 +6054,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const LIBRARY = 'C:/BOOKS/E-Books';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scratch = 'C:/Users/THESUN~1/AppData/Local/Temp/claude/C--Users-The-SunRise-Documents-flemela-bookstore/d609f9c5-3a84-46bb-889b-7e778d363495/scratchpad';
@@ -6259,7 +6259,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const LIBRARY = 'C:/BOOKS/E-Books';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scratch = 'C:/Users/THESUN~1/AppData/Local/Temp/claude/C--Users-The-SunRise-Documents-flemela-bookstore/d609f9c5-3a84-46bb-889b-7e778d363495/scratchpad';
@@ -6438,7 +6438,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const [, , dir, port = '8765'] = process.argv;
-const ORIGIN = 'https://www.thesunrisebookstore.com';
+const ORIGIN = 'https://www.flemelabookstore.com';
 
 http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', ORIGIN);
@@ -6528,7 +6528,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const THROTTLE_WAITS = [15000, 30000, 60000, 120000];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -7451,7 +7451,7 @@ function handleSubmit(): void {
   isSubmitting.value = true;
 
   const lines = [
-    `*📚 The Sunrise Bookstore — Custom Book Request*`,
+    `*📚 Flemela Bookstore — Custom Book Request*`,
     `Book Title: ${title.value.trim()}`,
     author.value.trim() ? `Author: ${author.value.trim()}` : null,
     `Preferred Format: ${preferredFormat.value === 'hardcopy' ? 'PHYSICAL HARDCOPY' : (preferredFormat.value === 'ebook' ? 'EBOOK (PDF/EPUB)' : 'EITHER / ANY')}`,
@@ -7845,7 +7845,7 @@ const props = withDefaults(defineProps<Props>(), {
 		<!-- Bottom Sign-off Footer -->
 		<div
 			class="pt-2 border-t border-black/10 flex items-center justify-between text-[9.5px] font-mono opacity-65 flex-shrink-0">
-			<span>The Sunrise Bookstore</span>
+			<span>Flemela Bookstore</span>
 			<span>Nairobi Hub</span>
 		</div>
 	</aside>
@@ -8110,7 +8110,7 @@ onUnmounted(() => {
 </file>
 
 <file path="pages/admin/books/index.vue">
-<!-- pages/admin/books/index.vue (The Sunrise Bookstore) -->
+<!-- pages/admin/books/index.vue (Flemela Bookstore) -->
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import {
@@ -9363,7 +9363,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STORE = 'https://www.thesunrisebookstore.com';
+const STORE = 'https://www.flemelabookstore.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const [dir, ...flags] = process.argv.slice(2);
 const dryRun = flags.includes('--dry-run');
@@ -11246,11 +11246,11 @@ export default defineNuxtConfig({
   runtimeConfig: {
     sokoApiBaseUrl: process.env.SOKO_API_BASE_URL || 'http://localhost:3000/api/v1',
     sokoOrgApiKey: process.env.SOKO_ORG_API_KEY || '',
-    adminEmail: process.env.FLEMELA_ADMIN_EMAIL || 'admin@thesunrisebookstore.com',
+    adminEmail: process.env.FLEMELA_ADMIN_EMAIL || 'admin@flemelabookstore.com',
     public: {
       storeSlug: process.env.NUXT_PUBLIC_STORE_SLUG || 'flemela',
-      siteUrl: 'https://www.thesunrisebookstore.com',
-      siteName: 'The Sunrise Bookstore',
+      siteUrl: 'https://www.flemelabookstore.com',
+      siteName: 'Flemela Bookstore',
     },
   },
 
@@ -11259,40 +11259,40 @@ export default defineNuxtConfig({
       htmlAttrs: {
         lang: 'en-KE',
       },
-      title: 'The Sunrise Bookstore — Authentic Books & eBooks in Kenya',
+      title: 'Flemela Bookstore — Authentic Books & eBooks in Kenya',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'theme-color', content: '#052219' },
         {
           name: 'description',
-          content: 'Discover handpicked bestsellers, finance, literature, and self-help books at The Sunrise Bookstore, Diamond Mall, Parklands, Nairobi. Fast doorstep delivery across Kenya and instant eBook downloads.',
+          content: 'Discover handpicked bestsellers, finance, literature, and self-help books at Flemela Bookstore, Diamond Mall, Parklands, Nairobi. Fast doorstep delivery across Kenya and instant eBook downloads.',
         },
         { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
         { name: 'googlebot', content: 'index, follow' },
-        { name: 'author', content: 'The Sunrise Bookstore' },
-        { name: 'publisher', content: 'The Sunrise Bookstore' },
+        { name: 'author', content: 'Flemela Bookstore' },
+        { name: 'publisher', content: 'Flemela Bookstore' },
         { name: 'geo.region', content: 'KE-110' },
         { name: 'geo.placename', content: 'Nairobi, Parklands' },
         { name: 'geo.position', content: '-1.2612;36.8167' },
         { name: 'ICBM', content: '-1.2612, 36.8167' },
-        { property: 'og:site_name', content: 'The Sunrise Bookstore' },
+        { property: 'og:site_name', content: 'Flemela Bookstore' },
         { property: 'og:type', content: 'website' },
         { property: 'og:locale', content: 'en_KE' },
-        { property: 'og:url', content: 'https://www.thesunrisebookstore.com' },
-        { property: 'og:title', content: 'The Sunrise Bookstore — Authentic Books & eBooks in Kenya' },
-        { property: 'og:description', content: 'Discover handpicked bestsellers, finance, literature, and self-help books at The Sunrise Bookstore, Diamond Mall, Parklands, Nairobi. Order online for swift delivery or instant eBook access.' },
-        { property: 'og:image', content: 'https://www.thesunrisebookstore.com/images/hero-cover.jpg' },
+        { property: 'og:url', content: 'https://www.flemelabookstore.com' },
+        { property: 'og:title', content: 'Flemela Bookstore — Authentic Books & eBooks in Kenya' },
+        { property: 'og:description', content: 'Discover handpicked bestsellers, finance, literature, and self-help books at Flemela Bookstore, Diamond Mall, Parklands, Nairobi. Order online for swift delivery or instant eBook access.' },
+        { property: 'og:image', content: 'https://www.flemelabookstore.com/images/hero-cover.jpg' },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
-        { property: 'og:image:alt', content: 'The Sunrise Bookstore Library' },
+        { property: 'og:image:alt', content: 'Flemela Bookstore Library' },
         { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:title', content: 'The Sunrise Bookstore — Authentic Books & eBooks in Kenya' },
-        { name: 'twitter:description', content: 'Discover handpicked bestsellers, finance, literature, and self-help books at The Sunrise Bookstore, Diamond Mall, Parklands, Nairobi.' },
-        { name: 'twitter:image', content: 'https://www.thesunrisebookstore.com/images/hero-cover.jpg' },
+        { name: 'twitter:title', content: 'Flemela Bookstore — Authentic Books & eBooks in Kenya' },
+        { name: 'twitter:description', content: 'Discover handpicked bestsellers, finance, literature, and self-help books at Flemela Bookstore, Diamond Mall, Parklands, Nairobi.' },
+        { name: 'twitter:image', content: 'https://www.flemelabookstore.com/images/hero-cover.jpg' },
       ],
       link: [
-        { rel: 'canonical', href: 'https://www.thesunrisebookstore.com' },
+        { rel: 'canonical', href: 'https://www.flemelabookstore.com' },
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
@@ -12753,7 +12753,7 @@ async function handlePlaceOrder(): Promise<void> {
 						<div v-else
 							class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-[#5F6964] space-y-1">
 							<span class="font-bold text-[#141E1A] block">Pickup Hub:</span>
-							<p>The Sunrise Bookstore Main Counter, Diamond Mall / Diamond Plaza, 4th Parklands Ave,
+							<p>Flemela Bookstore Main Counter, Diamond Mall / Diamond Plaza, 4th Parklands Ave,
 								Nairobi.</p>
 							<span class="text-[11px] text-emerald-800 font-semibold block pt-1">
 								âœ“ Ready for collection within 2 hours of payment confirmation.
@@ -13001,7 +13001,7 @@ async function handlePlaceOrder(): Promise<void> {
 <file path="assets/css/main.css">
 /* =============================================================================
    flemela/assets/css/main.css
-   The Sunrise Bookstore — Full-Stack Design System & 3D Physical Book Shader
+   Flemela Bookstore — Full-Stack Design System & 3D Physical Book Shader
    ============================================================================= */
 
 /* 1. Unified Typography Imports */
@@ -13087,7 +13087,7 @@ async function handlePlaceOrder(): Promise<void> {
 }
 
 /* =============================================================================
-   The Sunrise Bookstore — True 3D Physical Book Construction & Staging
+   Flemela Bookstore — True 3D Physical Book Construction & Staging
    ============================================================================= */
 
 /* 1. Display Stage: Defines perspective without clipping 3D coordinates */
@@ -13452,11 +13452,11 @@ const activePricing = computed(() => {
 });
 
 const primaryImage = computed(() => {
-  if (!book.value) return 'https://www.thesunrisebookstore.com/images/book-placeholder.svg';
+  if (!book.value) return 'https://www.flemelabookstore.com/images/book-placeholder.svg';
   const rawImg = book.value.images?.[0];
-  if (!rawImg) return (book.value as any).cover_image_url || 'https://www.thesunrisebookstore.com/images/book-placeholder.svg';
+  if (!rawImg) return (book.value as any).cover_image_url || 'https://www.flemelabookstore.com/images/book-placeholder.svg';
   if (typeof rawImg === 'string') return rawImg;
-  return rawImg.image_url || (book.value as any).cover_image_url || 'https://www.thesunrisebookstore.com/images/book-placeholder.svg';
+  return rawImg.image_url || (book.value as any).cover_image_url || 'https://www.flemelabookstore.com/images/book-placeholder.svg';
 });
 
 function formatCurrency(val: number): string {
@@ -13977,11 +13977,11 @@ function copyConfirmationCode(): void {
 
 const whatsappHelpUrl = computed(() => {
   if (!orderData.value) {
-    return buildWhatsAppLink('Hello The Sunrise Bookstore Concierge, I need assistance with my book order.');
+    return buildWhatsAppLink('Hello Flemela Bookstore Concierge, I need assistance with my book order.');
   }
   const orderRef = orderData.value.orderId.slice(0, 8).toUpperCase();
   const paymentRef = orderData.value.paymentReference ? ` (M-Pesa Ref: ${orderData.value.paymentReference})` : '';
-  const text = `Hello The Sunrise Bookstore Concierge, I need assistance with Order #${orderRef}${paymentRef}. Customer: ${orderData.value.customerName}.`;
+  const text = `Hello Flemela Bookstore Concierge, I need assistance with Order #${orderRef}${paymentRef}. Customer: ${orderData.value.customerName}.`;
   return buildWhatsAppLink(text);
 });
 </script>
@@ -17207,7 +17207,7 @@ const defaultSlides: CarouselSlide[] = [
     id: 'default-slide-1',
     coverImage: '/images/hero-cover.jpg',
     ctaLink: '#catalog-results',
-    title: 'The Sunrise Bookstore Collection',
+    title: 'Flemela Bookstore Collection',
     isRemote: false,
   },
   {
@@ -17663,7 +17663,7 @@ function handleOutsideClick(event: MouseEvent): void {
 }
 
 const helpWhatsAppUrl = buildWhatsAppLink(
-  'Hello The Sunrise Bookstore Help Desk, I need assistance with an order or book inquiry.'
+  'Hello Flemela Bookstore Help Desk, I need assistance with an order or book inquiry.'
 );
 
 onMounted(() => {
@@ -17697,10 +17697,10 @@ onUnmounted(() => {
           <component :is="isMobileOpen ? X : Menu" :size="20" />
         </button>
 
-        <NuxtLink to="/" class="flex items-center group py-1" aria-label="The Sunrise Bookstore Home">
+        <NuxtLink to="/" class="flex items-center group py-1" aria-label="Flemela Bookstore Home">
           <img
             src="/images/logo.png"
-            alt="The Sunrise Bookstore"
+            alt="Flemela Bookstore"
             class="h-8 sm:h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
             loading="eager"
             width="120"
@@ -17800,7 +17800,7 @@ onUnmounted(() => {
           target="_blank"
           rel="noopener noreferrer"
           class="p-1.5 text-[#25D366] hover:text-[#1eb855] hover:bg-emerald-50 rounded-lg transition-all cursor-pointer flex items-center justify-center"
-          title="Chat with The Sunrise Bookstore on WhatsApp"
+          title="Chat with Flemela Bookstore on WhatsApp"
         >
           <WhatsAppIcon class="w-5 h-5 transition-transform hover:scale-110" />
         </a>
@@ -18388,7 +18388,7 @@ const formattedTime = computed(() => {
 </file>
 
 <file path="pages/admin/books/[id]/edit.vue">
-<!-- pages/admin/books/[id]/edit.vue (The Sunrise Bookstore) -->
+<!-- pages/admin/books/[id]/edit.vue (Flemela Bookstore) -->
 <template>
 	<AdminLayout>
 		<div class="min-h-screen bg-gray-50/50 py-8 px-4 sm:px-6 lg:px-8 font-sans text-gray-900">
@@ -19214,7 +19214,7 @@ async function handleUpdate() {
 </file>
 
 <file path="components/storefront/FlashSaleStrip.vue">
-<!-- components/storefront/FlashSaleStrip.vue (The Sunrise Bookstore) -->
+<!-- components/storefront/FlashSaleStrip.vue (Flemela Bookstore) -->
 <template>
 	<section v-if="books && books.length > 0" id="flash-sale"
 		class="relative py-4 sm:py-5 select-none transition-colors border-y overflow-hidden"
@@ -19963,7 +19963,7 @@ function handleAddToCart(event: Event): void {
 </file>
 
 <file path="pages/index.vue">
-<!-- pages/index.vue (The Sunrise Bookstore) -->
+<!-- pages/index.vue (Flemela Bookstore) -->
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import PromoTickerStrip from '~/components/storefront/PromoTickerStrip.vue';
@@ -20051,17 +20051,17 @@ const { data: showcaseBooks } = await useFetch<any>('/api/products?limit=50&sort
 const { data: storeMetadata } = await useFetch<any>('/api/stores/current');
 
 useHead({
-  title: 'The Sunrise Bookstore — Online Bookstore & eBooks in Nairobi, Kenya',
-  link: [{ rel: 'canonical', href: 'https://www.thesunrisebookstore.com' }],
+  title: 'Flemela Bookstore — Online Bookstore & eBooks in Nairobi, Kenya',
+  link: [{ rel: 'canonical', href: 'https://www.flemelabookstore.com' }],
   meta: [
     {
       name: 'description',
-      content: 'Shop bestsellers, finance, business, psychology, and African literature at The Sunrise Bookstore, Diamond Mall, Parklands, Nairobi. Fast delivery across Kenya and instant eBook downloads.',
+      content: 'Shop bestsellers, finance, business, psychology, and African literature at Flemela Bookstore, Diamond Mall, Parklands, Nairobi. Fast delivery across Kenya and instant eBook downloads.',
     },
-    { property: 'og:title', content: 'The Sunrise Bookstore — Online Bookstore & eBooks in Nairobi, Kenya' },
-    { property: 'og:description', content: 'Shop bestsellers, finance, business, psychology, and African literature at The Sunrise Bookstore, Diamond Mall, Parklands, Nairobi.' },
-    { property: 'og:url', content: 'https://www.thesunrisebookstore.com' },
-    { property: 'og:image', content: 'https://www.thesunrisebookstore.com/images/hero-cover.jpg' },
+    { property: 'og:title', content: 'Flemela Bookstore — Online Bookstore & eBooks in Nairobi, Kenya' },
+    { property: 'og:description', content: 'Shop bestsellers, finance, business, psychology, and African literature at Flemela Bookstore, Diamond Mall, Parklands, Nairobi.' },
+    { property: 'og:url', content: 'https://www.flemelabookstore.com' },
+    { property: 'og:image', content: 'https://www.flemelabookstore.com/images/hero-cover.jpg' },
   ],
   script: [
     {
@@ -20071,12 +20071,12 @@ useHead({
         '@graph': [
           {
             '@type': 'BookStore',
-            '@id': 'https://www.thesunrisebookstore.com/#bookstore',
-            name: 'The Sunrise Bookstore',
-            url: 'https://www.thesunrisebookstore.com',
-            logo: 'https://www.thesunrisebookstore.com/images/logo.png',
-            image: 'https://www.thesunrisebookstore.com/images/hero-cover.jpg',
-            email: 'admin@thesunrisebookstore.com',
+            '@id': 'https://www.flemelabookstore.com/#bookstore',
+            name: 'Flemela Bookstore',
+            url: 'https://www.flemelabookstore.com',
+            logo: 'https://www.flemelabookstore.com/images/logo.png',
+            image: 'https://www.flemelabookstore.com/images/hero-cover.jpg',
+            email: 'admin@flemelabookstore.com',
             telephone: '+254143304460',
             priceRange: 'KSh 149 - KSh 4500',
             currenciesAccepted: 'KES',

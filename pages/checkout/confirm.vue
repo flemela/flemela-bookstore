@@ -4,6 +4,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import {
   CheckCircle2,
   AlertTriangle,
+  CreditCard,
   Download,
   Copy,
   Check,
@@ -60,6 +61,9 @@ interface OrderStatusPayload {
   paymentReference: string | null;
   mpesaReceiptNumber: string | null;
   checkoutRequestId?: string | null;
+  paystackReference?: string | null;
+  paystackAuthorizationUrl?: string | null;
+  paystackAttemptStatus?: string | null;
   deliveryType: 'delivery' | 'pickup';
   deliveryFee: number;
   deliveryFeeStatus: 'known' | 'needs_merchant_confirmation';
@@ -89,10 +93,13 @@ const stkCountdown = ref(60);
 let countdownTimer: ReturnType<typeof setInterval> | undefined;
 
 const showPaymentRecovery = ref(false);
-const recoveryMethod = ref<'mpesa' | 'mpesa_manual' | 'mpesa_cash'>('mpesa');
+const recoveryMethod = ref<'mpesa' | 'mpesa_manual' | 'mpesa_cash' | 'paystack'>('mpesa');
 const recoveryPhone = ref(activePhone.value);
+const recoveryEmail = ref(savedEmail);
 const recoveryMpesaCode = ref('');
 const isSubmittingRecovery = ref(false);
+const isVerifyingPaystack = ref(false);
+const paystackReturnReference = computed(() => (route.query.reference as string) || '');
 
 const hasTriggeredAutoDownload = ref(false);
 
@@ -111,6 +118,10 @@ function formatCurrency(val: number): string {
 const isCashOrder = computed(() => orderData.value?.paymentMethod === 'mpesa_cash');
 const isDirectMpesa = computed(() => orderData.value?.paymentMethod === 'mpesa_manual');
 const isAutomatedSTK = computed(() => orderData.value?.paymentMethod === 'mpesa' || orderData.value?.paymentMethod === 'mpesa_direct');
+const isPaystackOrder = computed(() => orderData.value?.paymentMethod === 'paystack');
+const paystackCheckoutUrl = computed(
+  () => orderData.value?.paystackAuthorizationUrl || '',
+);
 
 const isPaymentPaid = computed(() => orderData.value?.paymentStatus === 'paid');
 const isPaymentFailed = computed(() => orderData.value?.paymentStatus === 'failed');
@@ -127,6 +138,7 @@ const customerEmailDisplay = computed(() => {
 const paymentMethodLabel = computed(() => {
   if (orderData.value?.paymentMethod === 'mpesa_cash') return 'Cash on Delivery';
   if (orderData.value?.paymentMethod === 'mpesa_manual') return 'Direct M-Pesa Till';
+  if (orderData.value?.paymentMethod === 'paystack') return 'Paystack';
   return 'Automated M-Pesa';
 });
 
@@ -252,17 +264,36 @@ async function handleRetryOrSwitchPayment(): Promise<void> {
     return;
   }
 
+  if (recoveryMethod.value === 'paystack') {
+    const email = recoveryEmail.value.trim();
+    if (!email.includes('@') || !email.includes('.')) {
+      pushToast({ message: 'An email address is required for Paystack payments', variant: 'error' });
+      return;
+    }
+  }
+
   isSubmittingRecovery.value = true;
   try {
     const cleanPhone = normalizeKenyanPhone(recoveryPhone.value);
-    await $fetch(`/api/orders/${orderId.value}/retry-payment`, {
+    const result = await $fetch<{
+      success: boolean;
+      checkoutRequestId?: string;
+      paystackReference?: string;
+      authorizationUrl?: string;
+    }>(`/api/orders/${orderId.value}/retry-payment`, {
       method: 'POST',
       body: {
         paymentMethod: recoveryMethod.value,
         phone: cleanPhone,
+        customerEmail: recoveryMethod.value === 'paystack' ? recoveryEmail.value.trim() : null,
         mpesaCode: recoveryMethod.value === 'mpesa_manual' ? recoveryMpesaCode.value.trim().toUpperCase() : null,
       },
     });
+
+    if (result.authorizationUrl) {
+      window.location.href = result.authorizationUrl;
+      return;
+    }
 
     pushToast({ message: 'Payment method updated! Initiating verification...', variant: 'success' });
     showPaymentRecovery.value = false;
@@ -275,6 +306,37 @@ async function handleRetryOrSwitchPayment(): Promise<void> {
   } finally {
     isSubmittingRecovery.value = false;
   }
+}
+
+async function verifyPaystackReturn(): Promise<void> {
+  const reference = paystackReturnReference.value || orderData.value?.paystackReference;
+  if (!orderId.value || !reference || isVerifyingPaystack.value) return;
+
+  isVerifyingPaystack.value = true;
+  try {
+    await $fetch(`/api/orders/${orderId.value}/verify-paystack`, {
+      method: 'POST',
+      body: { reference },
+    });
+    await fetchStatus();
+    if (orderData.value?.paymentStatus === 'paid') {
+      pushToast({ message: 'Paystack payment confirmed!', variant: 'success' });
+    } else {
+      pushToast({ message: 'Payment is still processing. We will keep checking.', variant: 'info' });
+    }
+  } catch (err: any) {
+    pushToast({
+      message: err.data?.message || err.statusMessage || 'Could not verify Paystack payment yet',
+      variant: 'error',
+    });
+  } finally {
+    isVerifyingPaystack.value = false;
+  }
+}
+
+function resumePaystackCheckout(): void {
+  const url = paystackCheckoutUrl.value;
+  if (url) window.location.href = url;
 }
 
 function handleSearch(queryText: string): void {
@@ -292,6 +354,9 @@ onMounted(() => {
   }
   fetchStatus().then(() => {
     startTimers();
+    if (paystackReturnReference.value || isPaystackOrder.value) {
+      verifyPaystackReturn();
+    }
   });
 });
 
@@ -311,11 +376,11 @@ function copyConfirmationCode(): void {
 
 const whatsappHelpUrl = computed(() => {
   if (!orderData.value) {
-    return buildWhatsAppLink('Hello The Sunrise Bookstore Concierge, I need assistance with my book order.');
+    return buildWhatsAppLink('Hello Flemela Bookstore Concierge, I need assistance with my book order.');
   }
   const orderRef = orderData.value.orderId.slice(0, 8).toUpperCase();
   const paymentRef = orderData.value.paymentReference ? ` (M-Pesa Ref: ${orderData.value.paymentReference})` : '';
-  const text = `Hello The Sunrise Bookstore Concierge, I need assistance with Order #${orderRef}${paymentRef}. Customer: ${orderData.value.customerName}.`;
+  const text = `Hello Flemela Bookstore Concierge, I need assistance with Order #${orderRef}${paymentRef}. Customer: ${orderData.value.customerName}.`;
   return buildWhatsAppLink(text);
 });
 </script>
@@ -330,8 +395,63 @@ const whatsappHelpUrl = computed(() => {
 
 			<div class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-9 space-y-7">
 
-				<!-- STATE A: PAYMENT PENDING (STK / DIRECT TILL) -->
+				<!-- STATE A: PAYMENT PENDING (STK / DIRECT TILL / PAYSTACK) -->
 				<div v-if="isPaymentPending && !isCashOrder" class="space-y-6">
+					<!-- 0. Paystack Hosted Checkout Pending -->
+					<div v-if="isPaystackOrder"
+						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
+						<div class="flex items-start gap-4">
+							<div
+								class="w-10 h-10 rounded-full bg-[#E8750D] text-white flex items-center justify-center shadow-xs flex-shrink-0">
+								<CreditCard :size="20" />
+							</div>
+							<div class="space-y-1 flex-1">
+								<span
+									class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#C25E00] block">
+									Paystack Checkout • Awaiting Payment
+								</span>
+								<h2 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">
+									Complete Your Payment Securely
+								</h2>
+								<p class="text-xs sm:text-sm text-[#5F6964] leading-relaxed">
+									Use the secure Paystack checkout link below to pay
+									<strong class="text-[#141E1A] font-mono">{{ orderData ?
+										formatCurrency(orderData.total) : 'your order' }}</strong>. You will return here
+									automatically after payment.
+								</p>
+							</div>
+						</div>
+
+						<div
+							class="pt-3 border-t border-orange-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+							<div class="flex items-center gap-2 font-medium text-[#5F6964]">
+								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
+								<span>Listening for Paystack confirmation...</span>
+							</div>
+
+							<div class="flex items-center gap-2">
+								<button v-if="paystackCheckoutUrl" type="button"
+									class="px-3 py-1.5 bg-[#E8750D] hover:bg-[#C25E00] text-white rounded-lg font-bold transition-colors cursor-pointer text-xs"
+									@click="resumePaystackCheckout">
+									Resume Paystack Checkout
+								</button>
+
+								<button type="button"
+									class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg font-semibold text-[#141E1A] transition-colors cursor-pointer text-xs"
+									@click="showPaymentRecovery = !showPaymentRecovery">
+									Change Payment Method
+								</button>
+
+								<button type="button"
+									class="px-3.5 py-1.5 bg-[#141E1A] hover:bg-black text-white rounded-lg font-bold flex items-center gap-1.5 shadow-subtle cursor-pointer transition-all disabled:opacity-50 text-xs"
+									:disabled="isVerifyingPaystack || isCheckingStatus" @click="handleManualCheckStatus">
+									<RefreshCw :size="12" :class="{ 'animate-spin': isCheckingStatus || isVerifyingPaystack }" />
+									<span>Check Status</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
 					<!-- 1. Automated STK Push Pending Radar -->
 					<div v-if="isAutomatedSTK"
 						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
@@ -516,6 +636,16 @@ const whatsappHelpUrl = computed(() => {
 							<input v-model="recoveryMpesaCode" type="text"
 								placeholder="Paste new M-Pesa reference (e.g. SH12AB34CD)"
 								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono uppercase tracking-wider w-full max-w-xs outline-none" />
+						</div>
+
+						<label v-if="storeMetadata?.paystack_enabled" class="flex items-center gap-2 cursor-pointer font-semibold">
+							<input type="radio" value="paystack" v-model="recoveryMethod" />
+							<span>Pay with Paystack (secure hosted checkout)</span>
+						</label>
+
+						<div v-if="recoveryMethod === 'paystack'" class="pl-6 space-y-1">
+							<input v-model="recoveryEmail" type="email" placeholder="Email for Paystack receipt"
+								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs w-full max-w-xs outline-none" />
 						</div>
 					</div>
 

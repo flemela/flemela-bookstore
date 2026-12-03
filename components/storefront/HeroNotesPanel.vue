@@ -44,7 +44,7 @@ const props = withDefaults(defineProps<Props>(), {
 		<!-- Bottom Sign-off Footer -->
 		<div
 			class="pt-2 border-t border-black/10 flex items-center justify-between text-[9.5px] font-mono opacity-65 flex-shrink-0">
-			<span>The Sunrise Bookstore</span>
+			<span>Flemela Bookstore</span>
 			<span>Nairobi Hub</span>
 		</div>
 	</aside>

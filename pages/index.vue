@@ -1,4 +1,4 @@
-<!-- pages/index.vue (The Sunrise Bookstore) -->
+<!-- pages/index.vue (Flemela Bookstore) -->
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import PromoTickerStrip from '~/components/storefront/PromoTickerStrip.vue';
@@ -95,17 +95,17 @@ const { data: showcaseBooks } = await useFetch<any>('/api/products?limit=50&sort
 const { data: storeMetadata } = await useFetch<any>('/api/stores/current');
 
 useHead({
-  title: 'The Sunrise Bookstore — Online Bookstore & eBooks in Nairobi, Kenya',
-  link: [{ rel: 'canonical', href: 'https://www.thesunrisebookstore.com' }],
+  title: 'Flemela Bookstore — Online Bookstore & eBooks in Nairobi, Kenya',
+  link: [{ rel: 'canonical', href: 'https://www.flemelabookstore.com' }],
   meta: [
     {
       name: 'description',
-      content: 'Shop bestsellers, finance, business, psychology, and African literature at The Sunrise Bookstore, Diamond Mall, Parklands, Nairobi. Fast delivery across Kenya and instant eBook downloads.',
+      content: 'Shop bestsellers, finance, business, psychology, and African literature at Flemela Bookstore, Diamond Mall, Parklands, Nairobi. Fast delivery across Kenya and instant eBook downloads.',
     },
-    { property: 'og:title', content: 'The Sunrise Bookstore — Online Bookstore & eBooks in Nairobi, Kenya' },
-    { property: 'og:description', content: 'Shop bestsellers, finance, business, psychology, and African literature at The Sunrise Bookstore, Diamond Mall, Parklands, Nairobi.' },
-    { property: 'og:url', content: 'https://www.thesunrisebookstore.com' },
-    { property: 'og:image', content: 'https://www.thesunrisebookstore.com/images/hero-cover.jpg' },
+    { property: 'og:title', content: 'Flemela Bookstore — Online Bookstore & eBooks in Nairobi, Kenya' },
+    { property: 'og:description', content: 'Shop bestsellers, finance, business, psychology, and African literature at Flemela Bookstore, Diamond Mall, Parklands, Nairobi.' },
+    { property: 'og:url', content: 'https://www.flemelabookstore.com' },
+    { property: 'og:image', content: 'https://www.flemelabookstore.com/images/hero-cover.jpg' },
   ],
   script: [
     {
@@ -115,12 +115,12 @@ useHead({
         '@graph': [
           {
             '@type': 'BookStore',
-            '@id': 'https://www.thesunrisebookstore.com/#bookstore',
-            name: 'The Sunrise Bookstore',
-            url: 'https://www.thesunrisebookstore.com',
-            logo: 'https://www.thesunrisebookstore.com/images/logo.png',
-            image: 'https://www.thesunrisebookstore.com/images/hero-cover.jpg',
-            email: 'admin@thesunrisebookstore.com',
+            '@id': 'https://www.flemelabookstore.com/#bookstore',
+            name: 'Flemela Bookstore',
+            url: 'https://www.flemelabookstore.com',
+            logo: 'https://www.flemelabookstore.com/images/logo.png',
+            image: 'https://www.flemelabookstore.com/images/hero-cover.jpg',
+            email: 'admin@flemelabookstore.com',
             telephone: '+254143304460',
             priceRange: 'KSh 149 - KSh 4500',
             currenciesAccepted: 'KES',

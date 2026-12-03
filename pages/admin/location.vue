@@ -33,7 +33,7 @@ interface LocationConfig {
 
 // Canonical Diamond Mall / Diamond Plaza Coordinates (Parklands, Nairobi)
 const DIAMOND_MALL_COORDS = {
-  name: 'The Sunrise Bookstore Main Hub (Diamond Mall)',
+  name: 'Flemela Bookstore Main Hub (Diamond Mall)',
   lat: -1.2612,
   lng: 36.8167,
   address_text: 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
@@ -44,7 +44,7 @@ const QUICK_HUBS = [
   {
     key: 'diamond-mall',
     label: 'Diamond Mall',
-    name: 'The Sunrise Bookstore Main Hub (Diamond Mall)',
+    name: 'Flemela Bookstore Main Hub (Diamond Mall)',
     lat: -1.2612,
     lng: 36.8167,
     address_text: 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
@@ -268,7 +268,7 @@ async function handleSave(): Promise<void> {
                 <input
                   v-model="form.name"
                   type="text"
-                  placeholder="e.g. The Sunrise Bookstore (Diamond Mall)"
+                  placeholder="e.g. Flemela Bookstore (Diamond Mall)"
                   class="w-full px-3 py-2 border border-ink-border rounded text-xs outline-none focus:border-forest-900"
                 />
               </div>

@@ -101,7 +101,7 @@ export interface CheckoutPayload {
   customerEmail?: string | null;
   deliveryLocation: string;
   deliveryType: 'delivery' | 'pickup';
-  paymentMethod: 'mpesa_manual' | 'mpesa' | 'mpesa_cash';
+  paymentMethod: 'mpesa_manual' | 'mpesa' | 'mpesa_cash' | 'paystack';
   mpesaCode?: string | null;
   notes?: string | null;
   customerLat?: number | null;

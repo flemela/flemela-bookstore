@@ -1,4 +1,4 @@
-<!-- pages/admin/books/[id]/edit.vue (The Sunrise Bookstore) -->
+<!-- pages/admin/books/[id]/edit.vue (Flemela Bookstore) -->
 <template>
 	<AdminLayout>
 		<div class="min-h-screen bg-gray-50/50 py-8 px-4 sm:px-6 lg:px-8 font-sans text-gray-900">

@@ -1,25 +1,37 @@
-// flemela/server/api/orders/[id]/retry-payment.post.ts
+import { z } from 'zod';
 import { sokoClient } from '../../../utils/sokoClient';
+
+const RetryPaymentSchema = z.object({
+  paymentMethod: z.enum(['mpesa', 'mpesa_manual', 'mpesa_cash', 'paystack']),
+  phone: z.string().trim().max(20).optional(),
+  customerEmail: z.string().trim().email().nullable().optional(),
+  mpesaCode: z.string().trim().max(50).nullable().optional(),
+});
+
+export interface RetryPaymentResponse {
+  success: boolean;
+  checkoutRequestId?: string;
+  paystackReference?: string;
+  authorizationUrl?: string;
+}
 
 export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig();
-  const storeSlug = config.public.storeSlug;
   const orderId = getRouterParam(event, 'id');
-  const body = await readBody(event);
+  const parsed = RetryPaymentSchema.safeParse(await readBody(event));
 
-  if (!orderId) {
-    throw createError({ statusCode: 400, statusMessage: 'Order ID is required' });
+  if (!orderId || !z.string().uuid().safeParse(orderId).success) {
+    throw createError({ statusCode: 400, statusMessage: 'A valid order ID is required' });
   }
-
-  try {
-    return await sokoClient(`/public/stores/${storeSlug}/orders/${orderId}/retry-payment`, {
-      method: 'POST',
-      body,
-    });
-  } catch (err: any) {
+  if (!parsed.success) {
     throw createError({
-      statusCode: err.statusCode || 500,
-      statusMessage: err.statusMessage || 'Failed to update payment method',
+      statusCode: 400,
+      statusMessage: parsed.error.issues[0]?.message || 'Invalid payment recovery payload',
     });
   }
+
+  return sokoClient<RetryPaymentResponse>(
+    `/public/stores/${config.public.storeSlug}/orders/${orderId}/retry-payment`,
+    { method: 'POST', body: parsed.data },
+  );
 });

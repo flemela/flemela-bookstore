@@ -1,6 +1,6 @@
 // =============================================================================
 // server/api/checkout.post.ts
-// Proxies order placement with support for manual M-Pesa references and STK push.
+// Proxies idempotent order placement for M-Pesa and Paystack hosted checkout.
 // =============================================================================
 
 import { z } from 'zod';
@@ -24,7 +24,7 @@ const CheckoutBodySchema = z.object({
     .transform((v) => (v === '' ? null : v)),
   deliveryType: z.enum(['delivery', 'pickup']).default('delivery'),
   deliveryLocation: z.string().min(1, 'Delivery location or address is required'),
-  paymentMethod: z.enum(['mpesa_manual', 'mpesa', 'mpesa_cash']).default('mpesa_manual'),
+  paymentMethod: z.enum(['mpesa_manual', 'mpesa', 'mpesa_cash', 'paystack']).default('mpesa_manual'),
   mpesaCode: z
     .string()
     .max(50)
@@ -44,6 +44,14 @@ const CheckoutBodySchema = z.object({
       })
     )
     .min(1, 'Cannot checkout with an empty cart'),
+}).superRefine((body, context) => {
+  if (body.paymentMethod === 'paystack' && !body.customerEmail) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['customerEmail'],
+      message: 'An email address is required for Paystack payments',
+    });
+  }
 });
 
 export default defineEventHandler(async (event) => {
@@ -61,6 +69,8 @@ export default defineEventHandler(async (event) => {
   }
 
   const cleanPhone = normalizeKenyanPhone(parsed.data.customerPhone);
+  const incomingKey = getHeader(event, 'idempotency-key');
+  const idempotencyKey = incomingKey?.trim().slice(0, 200) || crypto.randomUUID();
 
   const payload = {
     customerName: parsed.data.customerName.trim(),
@@ -82,11 +92,17 @@ export default defineEventHandler(async (event) => {
   };
 
   try {
-    const response = await sokoClient<{ orderId: string; checkoutRequestId?: string }>(
+    const response = await sokoClient<{
+      orderId: string;
+      checkoutRequestId?: string;
+      paystackReference?: string;
+      paystackAuthorizationUrl?: string;
+    }>(
       `/public/stores/${storeSlug}/orders`,
       {
         method: 'POST',
         body: payload,
+        headers: { 'Idempotency-Key': idempotencyKey },
       }
     );
 
@@ -94,6 +110,8 @@ export default defineEventHandler(async (event) => {
       success: true,
       orderId: response.orderId,
       checkoutRequestId: response.checkoutRequestId || null,
+      paystackReference: response.paystackReference || null,
+      paystackAuthorizationUrl: response.paystackAuthorizationUrl || null,
       phone: cleanPhone,
     };
   } catch (err: any) {

@@ -11,6 +11,7 @@ import {
   Layers,
   LayoutGrid,
   MapPin,
+  CreditCard,
   Zap,
   Mail,
   ExternalLink,
@@ -145,6 +146,12 @@ const navSections: NavSection[] = [
         to: '/admin/mpesa',
         icon: Zap,
         activeMatch: (p) => p.includes('/admin/mpesa'),
+      },
+      {
+        label: 'Paystack Setup',
+        to: '/admin/paystack',
+        icon: CreditCard,
+        activeMatch: (p) => p.includes('/admin/paystack'),
       },
       {
         label: 'Email (SMTP)',

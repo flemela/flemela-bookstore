@@ -209,7 +209,7 @@ function handleOutsideClick(event: MouseEvent): void {
 }
 
 const helpWhatsAppUrl = buildWhatsAppLink(
-  'Hello The Sunrise Bookstore Help Desk, I need assistance with an order or book inquiry.'
+  'Hello Flemela Bookstore Help Desk, I need assistance with an order or book inquiry.'
 );
 
 onMounted(() => {
@@ -243,10 +243,10 @@ onUnmounted(() => {
           <component :is="isMobileOpen ? X : Menu" :size="20" />
         </button>
 
-        <NuxtLink to="/" class="flex items-center group py-0.5" aria-label="The Sunrise Bookstore Home">
+        <NuxtLink to="/" class="flex items-center group py-0.5" aria-label="Flemela Bookstore Home">
           <img
             src="/images/logo.png"
-            alt="The Sunrise Bookstore"
+            alt="Flemela Bookstore"
             class="h-7 sm:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
             loading="eager"
             width="120"
@@ -357,7 +357,7 @@ onUnmounted(() => {
           target="_blank"
           rel="noopener noreferrer"
           class="p-1 sm:p-1.5 text-[#25D366] hover:text-[#1eb855] hover:bg-emerald-50 rounded-lg transition-all cursor-pointer flex items-center justify-center"
-          title="Chat with The Sunrise Bookstore on WhatsApp"
+          title="Chat with Flemela Bookstore on WhatsApp"
         >
           <WhatsAppIcon class="w-5 h-5 transition-transform hover:scale-110" />
         </a>
