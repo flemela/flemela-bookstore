@@ -18,10 +18,10 @@ export interface PublicHubLocation {
 }
 
 const FALLBACK: PublicHubLocation = {
-  name: 'Flemela Bookstore Main Hub (Diamond Mall)',
-  lat: -1.2612,
-  lng: 36.8167,
-  address_text: 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
+  name: 'Flemela Bookstore Main Hub (Dynamic Mall, Tom Mboya Street)',
+  lat: -1.2841,
+  lng: 36.8247,
+  address_text: 'Dynamic Mall, Tom Mboya Street, Nairobi CBD',
   base_distance_km: 2,
   base_delivery_fee: 100,
   fee_per_km: 25,

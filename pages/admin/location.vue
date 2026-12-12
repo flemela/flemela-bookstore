@@ -31,20 +31,28 @@ interface LocationConfig {
   max_delivery_radius_km: number;
 }
 
-// Canonical Diamond Mall / Diamond Plaza Coordinates (Parklands, Nairobi)
+// Canonical Dynamic Mall Coordinates (Tom Mboya Street, Nairobi CBD)
 const DIAMOND_MALL_COORDS = {
-  name: 'Flemela Bookstore Main Hub (Diamond Mall)',
-  lat: -1.2612,
-  lng: 36.8167,
-  address_text: 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
+  name: 'Flemela Bookstore Main Hub (Dynamic Mall, Tom Mboya Street)',
+  lat: -1.2841,
+  lng: 36.8247,
+  address_text: 'Dynamic Mall, Tom Mboya Street, Nairobi CBD',
 };
 
-// Quick-set hub presets (coordinates sourced from the platform catalog seeds)
+// Quick-set hub presets
 const QUICK_HUBS = [
+  {
+    key: 'dynamic-mall',
+    label: 'Dynamic Mall (Tom Mboya St)',
+    name: 'Flemela Bookstore Main Hub (Dynamic Mall, Tom Mboya Street)',
+    lat: -1.2841,
+    lng: 36.8247,
+    address_text: 'Dynamic Mall, Tom Mboya Street, Nairobi CBD',
+  },
   {
     key: 'diamond-mall',
     label: 'Diamond Mall',
-    name: 'Flemela Bookstore Main Hub (Diamond Mall)',
+    name: 'Flemela Bookstore Hub (Diamond Mall)',
     lat: -1.2612,
     lng: 36.8167,
     address_text: 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
