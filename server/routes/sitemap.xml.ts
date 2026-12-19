@@ -27,62 +27,80 @@ function safeDate(value: string | undefined | null, fallback: string): string {
   }
 }
 
+function minimalSitemap(currentDate: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.flemelabookstore.com/</loc>
+    <lastmod>${currentDate}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>`;
+}
+
 export default defineEventHandler(async (event) => {
-  let books: Book[] = [];
   const currentDate = new Date().toISOString().split('T')[0];
 
   try {
     const config = useRuntimeConfig();
-    const baseUrl = 'https://www.flemelabookstore.com';
     const storeSlug = config.public?.storeSlug || 'flemela';
 
-    const fetchedBooks = await sokoClient<Book[]>(`/public/stores/${storeSlug}/products`);
-    books = Array.isArray(fetchedBooks) ? fetchedBooks : [];
-  } catch {
-    books = [];
-  }
-
-  const urls: Array<{ loc: string; lastmod: string; changefreq: string; priority: string }> = [
-    {
-      loc: 'https://www.flemelabookstore.com/',
-      lastmod: currentDate,
-      changefreq: 'daily',
-      priority: '1.0',
-    },
-  ];
-
-  for (const book of books) {
-    if (book.slug) {
-      const updatedAt = safeDate(book.updated_at, currentDate);
-
-      urls.push({
-        loc: `https://www.flemelabookstore.com/book/${xmlEscape(book.slug)}`,
-        lastmod: updatedAt,
-        changefreq: 'weekly',
-        priority: '0.8',
-      });
+    let books: Book[] = [];
+    try {
+      const fetched = await sokoClient<Book[]>(`/public/stores/${storeSlug}/products`);
+      books = Array.isArray(fetched) ? fetched : [];
+    } catch {
+      books = [];
     }
-  }
 
-  const xmlEntries = urls
-    .map(
-      (item) => `
+    const urls: Array<{ loc: string; lastmod: string; changefreq: string; priority: string }> = [
+      {
+        loc: 'https://www.flemelabookstore.com/',
+        lastmod: currentDate,
+        changefreq: 'daily',
+        priority: '1.0',
+      },
+    ];
+
+    for (const book of books) {
+      if (book && book.slug) {
+        const updatedAt = safeDate(book.updated_at, currentDate);
+        urls.push({
+          loc: `https://www.flemelabookstore.com/book/${xmlEscape(String(book.slug))}`,
+          lastmod: updatedAt,
+          changefreq: 'weekly',
+          priority: '0.8',
+        });
+      }
+    }
+
+    const xmlEntries = urls
+      .map(
+        (item) => `
   <url>
     <loc>${item.loc}</loc>
     <lastmod>${item.lastmod}</lastmod>
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
   </url>`
-    )
-    .join('');
+      )
+      .join('');
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${xmlEntries}
 </urlset>`;
 
-  setResponseHeader(event, 'Content-Type', 'application/xml; charset=utf-8');
-  setResponseHeader(event, 'Cache-Control', 'public, max-age=3600, s-maxage=7200');
+    setResponseHeader(event, 'Content-Type', 'application/xml; charset=utf-8');
+    setResponseHeader(event, 'Cache-Control', 'public, max-age=3600, s-maxage=7200');
 
-  return xml;
+    return xml;
+  } catch {
+    // Never return 500 — always return valid XML
+    const xml = minimalSitemap(currentDate);
+    setResponseHeader(event, 'Content-Type', 'application/xml; charset=utf-8');
+    setResponseHeader(event, 'Cache-Control', 'public, max-age=3600, s-maxage=7200');
+    return xml;
+  }
 });
