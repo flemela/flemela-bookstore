@@ -7,24 +7,44 @@
 import { sokoClient } from '../utils/sokoClient';
 import type { Book } from '~/types';
 
-export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig();
-  const baseUrl = 'https://www.flemelabookstore.com';
-  const storeSlug = config.public.storeSlug || 'flemela';
+function xmlEscape(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
 
-  let books: Book[] = [];
+function safeDate(value: string | undefined | null, fallback: string): string {
+  if (!value) return fallback;
   try {
+    const d = new Date(value);
+    if (isNaN(d.getTime())) return fallback;
+    return d.toISOString().split('T')[0];
+  } catch {
+    return fallback;
+  }
+}
+
+export default defineEventHandler(async (event) => {
+  let books: Book[] = [];
+  const currentDate = new Date().toISOString().split('T')[0];
+
+  try {
+    const config = useRuntimeConfig();
+    const baseUrl = 'https://www.flemelabookstore.com';
+    const storeSlug = config.public?.storeSlug || 'flemela';
+
     const fetchedBooks = await sokoClient<Book[]>(`/public/stores/${storeSlug}/products`);
-    books = fetchedBooks || [];
+    books = Array.isArray(fetchedBooks) ? fetchedBooks : [];
   } catch {
     books = [];
   }
 
-  const currentDate = new Date().toISOString().split('T')[0];
-
   const urls: Array<{ loc: string; lastmod: string; changefreq: string; priority: string }> = [
     {
-      loc: `${baseUrl}/`,
+      loc: 'https://www.flemelabookstore.com/',
       lastmod: currentDate,
       changefreq: 'daily',
       priority: '1.0',
@@ -33,12 +53,10 @@ export default defineEventHandler(async (event) => {
 
   for (const book of books) {
     if (book.slug) {
-      const updatedAt = book.updated_at
-        ? new Date(book.updated_at).toISOString().split('T')[0]
-        : currentDate;
+      const updatedAt = safeDate(book.updated_at, currentDate);
 
       urls.push({
-        loc: `${baseUrl}/book/${book.slug}`,
+        loc: `https://www.flemelabookstore.com/book/${xmlEscape(book.slug)}`,
         lastmod: updatedAt,
         changefreq: 'weekly',
         priority: '0.8',
@@ -47,13 +65,15 @@ export default defineEventHandler(async (event) => {
   }
 
   const xmlEntries = urls
-    .map((item) => `
+    .map(
+      (item) => `
   <url>
     <loc>${item.loc}</loc>
     <lastmod>${item.lastmod}</lastmod>
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
-  </url>`)
+  </url>`
+    )
     .join('');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
