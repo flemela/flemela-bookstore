@@ -1,5 +1,5 @@
 # =============================================================================
-# The Sunrise Bookstore (www.thesunrisebookstore.com)
+# Flemela Bookstore (www.flemelabookstore.com)
 # Robots Exclusion Protocol (RFC 9309)
 # =============================================================================
 
@@ -20,4 +20,4 @@ Disallow: /api/
 Disallow: /server/
 
 # Dedicated XML Sitemap location for Googlebot & Bingbot
-Sitemap: https://www.thesunrisebookstore.com/sitemap.xml
+Sitemap: https://www.flemelabookstore.com/sitemap.xml

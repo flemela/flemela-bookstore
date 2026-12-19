@@ -24,9 +24,131 @@ const route = useRoute();
 const router = useRouter();
 const slug = computed(() => route.params.slug as string);
 
+const config = useRuntimeConfig();
+const baseUrl = config.public.siteUrl || 'https://www.flemelabookstore.com';
+
 const { data: book, error } = await useFetch<Book>(`/api/products/${slug.value}`);
 const { data: storeMetadata } = await useFetch<any>('/api/stores/current');
 const tickerItems = computed(() => storeMetadata.value?.promo_ticker || []);
+
+// ============================================================================
+// SEO Head — dynamic meta tags, Open Graph, Twitter cards, canonical URL
+// ============================================================================
+const bookForSeo = computed(() => book.value);
+const bookUrl = computed(() => `${baseUrl}/book/${slug.value}`);
+const bookImage = computed(() => {
+  if (!bookForSeo.value) return `${baseUrl}/images/book-placeholder.svg`;
+  const rawImg = bookForSeo.value.images?.[0];
+  if (!rawImg) return (bookForSeo.value as any).cover_image_url || `${baseUrl}/images/book-placeholder.svg`;
+  if (typeof rawImg === 'string') return rawImg;
+  return rawImg.image_url || (bookForSeo.value as any).cover_image_url || `${baseUrl}/images/book-placeholder.svg`;
+});
+const bookDescription = computed(() => {
+  const b = bookForSeo.value;
+  if (!b) return 'Discover authentic books and eBooks at Flemela Bookstore, Nairobi, Kenya.';
+  const desc = b.description || '';
+  const short = desc.length > 160 ? desc.slice(0, 160).trim() + '...' : desc;
+  return short || `${b.name} by ${b.author || 'Original Edition'} — available at Flemela Bookstore, Nairobi.`;
+});
+
+useHead({
+  title: computed(() => (bookForSeo.value ? `${bookForSeo.value.name} by ${bookForSeo.value.author || 'Original Edition'} — Flemela Bookstore` : 'Book Not Found — Flemela Bookstore')),
+  link: [{ rel: 'canonical', href: bookUrl }],
+  meta: [
+    { name: 'description', content: bookDescription },
+    { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
+    { name: 'googlebot', content: 'index, follow' },
+    { property: 'og:type', content: 'product' },
+    { property: 'og:url', content: bookUrl },
+    { property: 'og:title', content: computed(() => bookForSeo.value ? `${bookForSeo.value.name} — Flemela Bookstore` : 'Book Not Found') },
+    { property: 'og:description', content: bookDescription },
+    { property: 'og:image', content: bookImage },
+    { property: 'og:image:alt', content: computed(() => bookForSeo.value ? `Cover for ${bookForSeo.value.name}` : 'Book cover') },
+    { property: 'og:site_name', content: 'Flemela Bookstore' },
+    { property: 'og:price:amount', computed(() => bookForSeo.value ? bookForSeo.value.price.toString() : '0') },
+    { property: 'og:price:currency', content: 'KES' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:title', content: computed(() => bookForSeo.value ? `${bookForSeo.value.name} — Flemela Bookstore` : 'Book Not Found') },
+    { name: 'twitter:description', content: bookDescription },
+    { name: 'twitter:image', content: bookImage },
+  ],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: computed(() => {
+        if (!bookForSeo.value) return '';
+        const b = bookForSeo.value;
+        const primaryImage = bookImage.value;
+        const formats = b.formats || [];
+        const hasDigital = formats.some((f) => f.format === 'pdf' || f.format === 'epub' || f.format === 'zip');
+        const hardcopy = formats.find((f) => f.format === 'hardcopy');
+        const offers = formats.map((f) => ({
+          '@type': 'Offer',
+          price: f.price,
+          priceCurrency: 'KES',
+          availability: (f.stock && f.stock > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          ...(f.compare_at_price && f.compare_at_price > f.price ? { priceValidUntil: b.sale_ends_at || null } : {}),
+        }));
+        if (hardcopy) {
+          offers.push({
+            '@type': 'Offer',
+            price: hardcopy.price,
+            priceCurrency: 'KES',
+            availability: (hardcopy.stock && hardcopy.stock > 0) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+          });
+        }
+        return JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Book',
+              '@id': `${bookUrl}#book`,
+              name: b.name,
+              author: b.author ? [{ '@type': 'Person', name: b.author }] : undefined,
+              isbn: b.sku || undefined,
+              bookFormat: hasDigital ? 'https://schema.org/Ebook' : 'https://schema.org/Hardcover',
+              numberOfPages: undefined,
+              publisher: {
+                '@type': 'Organization',
+                name: 'Flemela Bookstore',
+                url: baseUrl,
+              },
+              image: primaryImage,
+              url: bookUrl,
+              description: b.description || undefined,
+              ...(b.price > 0 ? { offers } : {}),
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'Home',
+                  item: baseUrl,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: b.category_name || 'Catalog',
+                  item: `${baseUrl}/#catalog-results`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: b.name,
+                  item: bookUrl,
+                },
+              ],
+            },
+          ],
+        });
+      }),
+    },
+  ],
+});
 
 // "You May Also Like" rail — same category, current title excluded
 const { data: suggestionsRes } = await useFetch<{ products?: Book[]; total?: number }>('/api/products', {
