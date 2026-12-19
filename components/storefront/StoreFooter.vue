@@ -53,7 +53,6 @@ const whatsappUrl = buildWhatsAppLink(
 
           <div class="flex flex-wrap gap-1.5 pt-1">
             <span class="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[9px] font-bold">LIPA NA M-PESA</span>
-            <span class="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[9px] font-bold">TILL: 174379</span>
           </div>
 
           <div class="flex items-center gap-3 pt-3 text-white">

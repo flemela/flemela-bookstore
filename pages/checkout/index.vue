@@ -73,18 +73,20 @@ const landmark = ref('');
 const houseNumber = ref('');
 const notes = ref('');
 const mpesaCode = ref('');
-const paymentMethod = ref<'mpesa_manual' | 'mpesa' | 'mpesa_cash' | 'paystack'>('mpesa_manual');
+const paymentMethod = ref<'mpesa_manual' | 'mpesa' | 'mpesa_cash' | 'paystack'>('mpesa');
 const paystackEnabled = computed(() => Boolean(storeMetadata.value?.paystack_enabled));
 
-// Store Till Number
-const STORE_TILL_NUMBER = '174379';
+// Store Till Number (comes from the store settings, never hardcoded)
+const STORE_TILL_NUMBER = computed(() => storeMetadata.value?.mpesa_manual_number || '');
+const STORE_TILL_NAME = computed(() => storeMetadata.value?.mpesa_manual_account_name || '');
+const manualMpesaEnabled = computed(() => Boolean(storeMetadata.value?.mpesa_manual_enabled && STORE_TILL_NUMBER.value));
 const isTillCopied = ref(false);
 
 function copyTillNumber(): void {
-  if (!navigator.clipboard) return;
-  navigator.clipboard.writeText(STORE_TILL_NUMBER);
+  if (!navigator.clipboard || !STORE_TILL_NUMBER.value) return;
+  navigator.clipboard.writeText(STORE_TILL_NUMBER.value);
   isTillCopied.value = true;
-  pushToast({ message: `Till number ${STORE_TILL_NUMBER} copied!`, variant: 'success' });
+  pushToast({ message: `Till number ${STORE_TILL_NUMBER.value} copied!`, variant: 'success' });
   setTimeout(() => (isTillCopied.value = false), 2200);
 }
 
@@ -519,7 +521,7 @@ async function handlePlaceOrder(): Promise<void> {
 
 						<div class="space-y-3.5">
 							<!-- OPTION A: DIRECT MANUAL M-PESA TILL -->
-							<label
+							<label v-if="manualMpesaEnabled"
 								class="border rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 cursor-pointer transition-all relative overflow-hidden"
 								:class="paymentMethod === 'mpesa_manual'
                   ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
@@ -547,7 +549,7 @@ async function handlePlaceOrder(): Promise<void> {
 									</div>
 								</div>
 
-								<div v-if="paymentMethod === 'mpesa_manual'"
+								<div v-if="paymentMethod === 'mpesa_manual' && manualMpesaEnabled"
 									class="pt-3 border-t border-orange-200/60 space-y-3 pl-0 sm:pl-13">
 									<!-- Till Number Copy Box -->
 									<div
@@ -561,8 +563,7 @@ async function handlePlaceOrder(): Promise<void> {
 												<span class="font-mono text-xl font-bold text-[#141E1A] tracking-wider">
 													{{ STORE_TILL_NUMBER }}
 												</span>
-												<span class="text-xs font-semibold text-[#5F6964]">(The Sunrise
-													Bookstore)</span>
+												<span v-if="STORE_TILL_NAME" class="text-xs font-semibold text-[#5F6964]">({{ STORE_TILL_NAME }})</span>
 											</div>
 										</div>
 

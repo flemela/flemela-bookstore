@@ -627,9 +627,9 @@ const whatsappHelpUrl = computed(() => {
 								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono w-full max-w-xs outline-none" />
 						</div>
 
-						<label class="flex items-center gap-2 cursor-pointer font-semibold">
+						<label v-if="storeMetadata?.mpesa_manual_enabled" class="flex items-center gap-2 cursor-pointer font-semibold">
 							<input type="radio" value="mpesa_manual" v-model="recoveryMethod" />
-							<span>Pay Directly to Buy Goods Till (174379)</span>
+							<span>Pay Directly to Till ({{ storeMetadata?.mpesa_manual_number }})</span>
 						</label>
 
 						<div v-if="recoveryMethod === 'mpesa_manual'" class="pl-6 space-y-1">

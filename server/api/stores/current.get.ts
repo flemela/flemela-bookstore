@@ -20,6 +20,10 @@ export interface PublicStoreMetadata {
   hero_cta_label: string | null;
   mpesa_verified: boolean;
   paystack_enabled: boolean;
+  mpesa_manual_enabled?: boolean;
+  mpesa_manual_type?: 'till' | 'paybill' | 'pochi' | null;
+  mpesa_manual_number?: string | null;
+  mpesa_manual_account_name?: string | null;
 }
 
 export default defineEventHandler(async () => {

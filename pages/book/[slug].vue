@@ -65,7 +65,7 @@ useHead({
     { property: 'og:image', content: bookImage },
     { property: 'og:image:alt', content: computed(() => bookForSeo.value ? `Cover for ${bookForSeo.value.name}` : 'Book cover') },
     { property: 'og:site_name', content: 'Flemela Bookstore' },
-    { property: 'og:price:amount', computed(() => bookForSeo.value ? bookForSeo.value.price.toString() : '0') },
+    { property: 'og:price:amount', content: computed(() => bookForSeo.value ? bookForSeo.value.price.toString() : '0') },
     { property: 'og:price:currency', content: 'KES' },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: computed(() => bookForSeo.value ? `${bookForSeo.value.name} — Flemela Bookstore` : 'Book Not Found') },
