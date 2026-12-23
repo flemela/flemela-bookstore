@@ -132,11 +132,16 @@ async function handleApprovePayment(orderId: string): Promise<void> {
 async function handleVerifyPaystack(orderId: string): Promise<void> {
   updatingOrderId.value = orderId;
   try {
-    await $fetch(`/api/admin/orders/${orderId}/paystack-verify`, {
-      method: 'POST',
-      body: {},
+    const result = await $fetch<{ paymentStatus: string; requiresReview: boolean }>(
+      `/api/admin/orders/${orderId}/paystack-verify`,
+      { method: 'POST', body: {} },
+    );
+    pushToast({
+      message: result.requiresReview
+        ? 'Paystack checked: this payment needs manual review.'
+        : `Paystack checked: payment is ${result.paymentStatus}.`,
+      variant: result.paymentStatus === 'paid' && !result.requiresReview ? 'success' : 'info',
     });
-    pushToast({ message: 'Paystack payment re-verified against the provider.', variant: 'success' });
     await refresh();
   } catch (err: any) {
     pushToast({ message: err.data?.message || err.statusMessage || 'Failed to verify Paystack payment', variant: 'error' });
@@ -436,7 +441,7 @@ function handleResetFilters(): void {
 
                     <!-- Re-verify Pending Paystack Payment -->
                     <button
-                      v-if="order.payment_status === 'pending' && order.payment_method === 'paystack'"
+                      v-if="order.payment_status !== 'paid' && order.payment_method === 'paystack'"
                       type="button"
                       class="bg-indigo-700 hover:bg-indigo-800 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg transition-all inline-flex items-center gap-1.5 shadow-subtle cursor-pointer disabled:opacity-50"
                       :disabled="updatingOrderId === order.id"

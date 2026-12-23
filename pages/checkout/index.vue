@@ -110,6 +110,14 @@ const customerLat = ref<number | null>(null);
 const customerLng = ref<number | null>(null);
 const deliveryFee = ref<number>(100);
 const deliveryFeeStatus = ref<'known' | 'needs_merchant_confirmation'>('known');
+const paystackAvailable = computed(
+  () =>
+    paystackEnabled.value &&
+    !(hasPhysicalItems.value && deliveryType.value === 'delivery' && deliveryFeeStatus.value === 'needs_merchant_confirmation'),
+);
+watch([paystackAvailable, paymentMethod], () => {
+  if (paymentMethod.value === 'paystack' && !paystackAvailable.value) paymentMethod.value = 'mpesa_manual';
+});
 const isLocatingCustomer = ref(false);
 
 const isSubmitting = ref(false);
@@ -254,6 +262,8 @@ function handleCategorySelect(category: string): void {
   router.push({ path: '/', query: { category } });
 }
 
+let lastAttempt: { signature: string; key: string } | null = null;
+
 async function handlePlaceOrder(): Promise<void> {
   if (!isFormValid.value || isSubmitting.value) return;
 
@@ -290,6 +300,11 @@ async function handlePlaceOrder(): Promise<void> {
       })),
     };
 
+    const signature = JSON.stringify(payload);
+    if (lastAttempt?.signature !== signature) {
+      lastAttempt = { signature, key: crypto.randomUUID() };
+    }
+
     const response = await $fetch<{
       success: boolean;
       orderId: string;
@@ -300,9 +315,15 @@ async function handlePlaceOrder(): Promise<void> {
     }>('/api/checkout', {
       method: 'POST',
       body: payload,
+      headers: { 'Idempotency-Key': lastAttempt!.key },
     });
 
-    clearCart();
+    // For Paystack the cart is cleared by the confirm page once paid.
+    if (response.paystackAuthorizationUrl) {
+      sessionStorage.setItem('flemela_pending_paystack_order', response.orderId);
+    } else {
+      clearCart();
+    }
 
     if (response.paystackAuthorizationUrl) {
       window.location.href = response.paystackAuthorizationUrl;
@@ -318,6 +339,8 @@ async function handlePlaceOrder(): Promise<void> {
       },
     });
   } catch (err: any) {
+    // Keep the key only when no response arrived.
+    if (err.statusCode) lastAttempt = null;
     formError.value = err.data?.message || err.statusMessage || 'Checkout failed. Please try again.';
     pushToast({ message: formError.value || 'Checkout failed', variant: 'error' });
   } finally {
@@ -612,7 +635,7 @@ async function handlePlaceOrder(): Promise<void> {
 							</label>
 
 							<!-- OPTION C: PAYSTACK HOSTED CHECKOUT -->
-						<label v-if="paystackEnabled"
+						<label v-if="paystackAvailable"
 							class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
 							:class="paymentMethod === 'paystack'
                   ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'

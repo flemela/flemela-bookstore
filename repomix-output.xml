@@ -6038,58 +6038,6 @@ export default defineEventHandler(async (event) => {
 });
 </file>
 
-<file path="server/api/stores/current.get.ts">
-// =============================================================================
-// server/api/stores/current.get.ts
-// Proxy endpoint retrieving public metadata for the active bookstore storefront.
-// =============================================================================
-
-import { sokoClient } from '../../utils/sokoClient';
-
-export interface PublicStoreMetadata {
-  name: string;
-  description: string | null;
-  logo_url: string | null;
-  cover_image_url: string | null;
-  contact_phone: string | null;
-  contact_email: string | null;
-  location: string | null;
-  delivery_info: string | null;
-  hero_layout: string;
-  hero_headline: string | null;
-  hero_subheadline: string | null;
-  hero_cta_label: string | null;
-  mpesa_verified: boolean;
-  paystack_enabled: boolean;
-}
-
-export default defineEventHandler(async () => {
-  const config = useRuntimeConfig();
-  const storeSlug = config.public.storeSlug;
-
-  try {
-    return await sokoClient<PublicStoreMetadata>(`/public/stores/${storeSlug}`);
-  } catch (err: any) {
-    return {
-      name: 'Flemela Bookstore',
-      description: 'Books that inspire. Knowledge that transforms.',
-      logo_url: '/images/logo.png',
-      cover_image_url: '/images/hero-cover.jpg',
-      contact_phone: '0700000000',
-      contact_email: 'support@flemela.co.ke',
-      location: 'Sarit Centre, Westlands, Nairobi',
-      delivery_info: 'Free delivery across Nairobi on orders above KSh 2,500',
-      hero_layout: 'editorial',
-      hero_headline: 'Books that change the way you think.',
-      hero_subheadline: 'Discover handpicked literature, timeless philosophy, and rigorous business knowledge.',
-      hero_cta_label: 'Explore Catalog',
-      mpesa_verified: true,
-      paystack_enabled: false,
-    };
-  }
-});
-</file>
-
 <file path="server/api/categories.get.ts">
 // =============================================================================
 // server/api/categories.get.ts
@@ -9857,6 +9805,62 @@ export default defineEventHandler(async (event): Promise<Book[]> => {
 });
 </file>
 
+<file path="server/api/stores/current.get.ts">
+// =============================================================================
+// server/api/stores/current.get.ts
+// Proxy endpoint retrieving public metadata for the active bookstore storefront.
+// =============================================================================
+
+import { sokoClient } from '../../utils/sokoClient';
+
+export interface PublicStoreMetadata {
+  name: string;
+  description: string | null;
+  logo_url: string | null;
+  cover_image_url: string | null;
+  contact_phone: string | null;
+  contact_email: string | null;
+  location: string | null;
+  delivery_info: string | null;
+  hero_layout: string;
+  hero_headline: string | null;
+  hero_subheadline: string | null;
+  hero_cta_label: string | null;
+  mpesa_verified: boolean;
+  paystack_enabled: boolean;
+  mpesa_manual_enabled?: boolean;
+  mpesa_manual_type?: 'till' | 'paybill' | 'pochi' | null;
+  mpesa_manual_number?: string | null;
+  mpesa_manual_account_name?: string | null;
+}
+
+export default defineEventHandler(async () => {
+  const config = useRuntimeConfig();
+  const storeSlug = config.public.storeSlug;
+
+  try {
+    return await sokoClient<PublicStoreMetadata>(`/public/stores/${storeSlug}`);
+  } catch (err: any) {
+    return {
+      name: 'Flemela Bookstore',
+      description: 'Books that inspire. Knowledge that transforms.',
+      logo_url: '/images/logo.png',
+      cover_image_url: '/images/hero-cover.jpg',
+      contact_phone: '0700000000',
+      contact_email: 'support@flemela.co.ke',
+      location: 'Sarit Centre, Westlands, Nairobi',
+      delivery_info: 'Free delivery across Nairobi on orders above KSh 2,500',
+      hero_layout: 'editorial',
+      hero_headline: 'Books that change the way you think.',
+      hero_subheadline: 'Discover handpicked literature, timeless philosophy, and rigorous business knowledge.',
+      hero_cta_label: 'Explore Catalog',
+      mpesa_verified: true,
+      paystack_enabled: false,
+    };
+  }
+});
+</file>
+
 <file path="tools/catalogue/serve-batch.js">
 // Serves one PDF batch folder to the store's admin page on this machine only (127.0.0.1).
 // Usage: node serve-batch.js <folder> [port]
@@ -10324,92 +10328,6 @@ export default {
   },
   plugins: [],
 };
-</file>
-
-<file path="components/storefront/StoreFooter.vue">
-<!-- components/storefront/StoreFooter.vue -->
-<script setup lang="ts">
-import { buildWhatsAppLink, FLEMELA_WHATSAPP_LOCAL } from '~/utils/phone';
-
-const whatsappUrl = buildWhatsAppLink(
-  'Hello Flemela Bookstore, I am reaching out from your website footer.'
-);
-</script>
-
-<template>
-  <footer class="bg-theme-dark text-white pt-12 sm:pt-14 pb-8 sm:pb-10 border-t border-white/10 mt-auto">
-    <div class="container-page space-y-8 sm:space-y-10">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-xs text-white/70">
-        <!-- Column 1: Need Help? -->
-        <div class="space-y-3">
-          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">NEED HELP?</h5>
-          <ul class="space-y-2 font-medium">
-            <li><a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">WhatsApp Help Center</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Shipping FAQs</a></li>
-            <li><a href="/checkout/confirm" class="hover:text-white transition-colors">Track Your Order</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Return Policy</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Accessibility</a></li>
-          </ul>
-        </div>
-
-        <!-- Column 2: About Us -->
-        <div class="space-y-3">
-          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">ABOUT US</h5>
-          <ul class="space-y-2 font-medium">
-            <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Sunrise Readers</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Sarit Centre Hub</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Delivery Information</a></li>
-          </ul>
-        </div>
-
-        <!-- Column 3: Services -->
-        <div class="space-y-3">
-          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">SERVICES</h5>
-          <ul class="space-y-2 font-medium">
-            <li><a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Custom Book Sourcing</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">Corporate Orders</a></li>
-            <li><a href="#" class="hover:text-white transition-colors">eBook Downloads FAQ</a></li>
-          </ul>
-        </div>
-
-        <!-- Column 4: Payments & Contact -->
-        <div class="space-y-3">
-          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">PAYMENTS &amp; CONTACT</h5>
-          <p class="text-[11px] text-white/70 font-medium">
-            WhatsApp Line: <strong class="text-white font-bold">{{ FLEMELA_WHATSAPP_LOCAL }}</strong>
-          </p>
-
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <span class="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[9px] font-bold">LIPA NA M-PESA</span>
-            <span class="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[9px] font-bold">TILL: 174379</span>
-          </div>
-
-          <div class="flex items-center gap-3 pt-3 text-white">
-            <a
-              :href="whatsappUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-[#2EE59D] transition-colors font-bold text-white flex items-center gap-1"
-            >
-              <span>WhatsApp Concierge</span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Bar -->
-      <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-white/50 font-medium">
-        <div class="flex gap-4">
-          <a href="#" class="hover:text-white transition-colors">Terms of Use</a>
-          <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
-          <a href="#" class="hover:text-white transition-colors">Copyright</a>
-        </div>
-        <p>&copy; 2026 Flemela Bookstore • Sarit Centre, Westlands, Nairobi.</p>
-      </div>
-    </div>
-  </footer>
-</template>
 </file>
 
 <file path="pages/admin/books/index.vue">
@@ -12032,6 +11950,91 @@ onUnmounted(() => {
 </style>
 </file>
 
+<file path="components/storefront/StoreFooter.vue">
+<!-- components/storefront/StoreFooter.vue -->
+<script setup lang="ts">
+import { buildWhatsAppLink, FLEMELA_WHATSAPP_LOCAL } from '~/utils/phone';
+
+const whatsappUrl = buildWhatsAppLink(
+  'Hello Flemela Bookstore, I am reaching out from your website footer.'
+);
+</script>
+
+<template>
+  <footer class="bg-theme-dark text-white pt-12 sm:pt-14 pb-8 sm:pb-10 border-t border-white/10 mt-auto">
+    <div class="container-page space-y-8 sm:space-y-10">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-xs text-white/70">
+        <!-- Column 1: Need Help? -->
+        <div class="space-y-3">
+          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">NEED HELP?</h5>
+          <ul class="space-y-2 font-medium">
+            <li><a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">WhatsApp Help Center</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Shipping FAQs</a></li>
+            <li><a href="/checkout/confirm" class="hover:text-white transition-colors">Track Your Order</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Return Policy</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Accessibility</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2: About Us -->
+        <div class="space-y-3">
+          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">ABOUT US</h5>
+          <ul class="space-y-2 font-medium">
+            <li><a href="#" class="hover:text-white transition-colors">About Us</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Sunrise Readers</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Sarit Centre Hub</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Delivery Information</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Services -->
+        <div class="space-y-3">
+          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">SERVICES</h5>
+          <ul class="space-y-2 font-medium">
+            <li><a :href="whatsappUrl" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Custom Book Sourcing</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">Corporate Orders</a></li>
+            <li><a href="#" class="hover:text-white transition-colors">eBook Downloads FAQ</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Payments & Contact -->
+        <div class="space-y-3">
+          <h5 class="font-mono font-bold uppercase text-white tracking-wider text-[11px]">PAYMENTS &amp; CONTACT</h5>
+          <p class="text-[11px] text-white/70 font-medium">
+            WhatsApp Line: <strong class="text-white font-bold">{{ FLEMELA_WHATSAPP_LOCAL }}</strong>
+          </p>
+
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2 py-0.5 rounded bg-white/10 text-white font-mono text-[9px] font-bold">LIPA NA M-PESA</span>
+          </div>
+
+          <div class="flex items-center gap-3 pt-3 text-white">
+            <a
+              :href="whatsappUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-[#2EE59D] transition-colors font-bold text-white flex items-center gap-1"
+            >
+              <span>WhatsApp Concierge</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Bar -->
+      <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-white/50 font-medium">
+        <div class="flex gap-4">
+          <a href="#" class="hover:text-white transition-colors">Terms of Use</a>
+          <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="#" class="hover:text-white transition-colors">Copyright</a>
+        </div>
+        <p>&copy; 2026 Flemela Bookstore • Sarit Centre, Westlands, Nairobi.</p>
+      </div>
+    </div>
+  </footer>
+</template>
+</file>
+
 <file path="pages/admin/location.vue">
 <!-- pages/admin/location.vue -->
 <script setup lang="ts">
@@ -13310,824 +13313,6 @@ onMounted(async () => {
 
 		</div>
 	</AdminLayout>
-</template>
-</file>
-
-<file path="pages/checkout/confirm.vue">
-<!-- pages/checkout/confirm.vue -->
-<script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import {
-  CheckCircle2,
-  AlertTriangle,
-  CreditCard,
-  Download,
-  Copy,
-  Check,
-  ShoppingBag,
-  ArrowRight,
-  KeyRound,
-  RefreshCw,
-  Clock,
-  MessageCircle,
-  Zap,
-  MailCheck,
-} from 'lucide-vue-next';
-import PromoTickerStrip from '~/components/storefront/PromoTickerStrip.vue';
-import StoreNavbar from '~/components/storefront/StoreNavbar.vue';
-import Breadcrumbs from '~/components/storefront/Breadcrumbs.vue';
-import ToastContainer from '~/components/ui/ToastContainer.vue';
-import { useToast } from '~/composables/useToast';
-import { normalizeKenyanPhone, isValidKenyanPhone, buildWhatsAppLink } from '~/utils/phone';
-
-const route = useRoute();
-const router = useRouter();
-const { push: pushToast } = useToast();
-
-const orderId = computed(() => (route.query.orderId as string) || '');
-const phoneParam = computed(() => (route.query.phone as string) || '');
-
-const { data: storeMetadata } = await useFetch<any>('/api/stores/current');
-const tickerItems = computed(() => storeMetadata.value?.promo_ticker || []);
-
-// Hydrate phone from URL or checkout session storage
-const savedPhone = process.client ? sessionStorage.getItem('flemela_last_checkout_phone') || '' : '';
-const savedEmail = process.client ? sessionStorage.getItem('flemela_last_checkout_email') || '' : '';
-const activePhone = ref(phoneParam.value || savedPhone);
-
-interface DownloadItem {
-  bookTitle: string;
-  format: string;
-  token: string;
-  downloadUrl: string;
-  expiresAt: string;
-  maxDownloads: number;
-  downloadCount: number;
-  label?: string | null;
-}
-
-interface OrderStatusPayload {
-  orderId: string;
-  customerName: string;
-  customerEmail: string | null;
-  total: number;
-  status: 'pending' | 'confirmed' | 'assigned' | 'out_for_delivery' | 'delivered' | 'cancelled';
-  paymentMethod: string;
-  paymentStatus: 'pending' | 'paid' | 'failed';
-  paymentReference: string | null;
-  mpesaReceiptNumber: string | null;
-  checkoutRequestId?: string | null;
-  paystackReference?: string | null;
-  paystackAuthorizationUrl?: string | null;
-  paystackAttemptStatus?: string | null;
-  deliveryType: 'delivery' | 'pickup';
-  deliveryFee: number;
-  deliveryFeeStatus: 'known' | 'needs_merchant_confirmation';
-  deliveryConfirmationCode: string | null;
-  deliveryLocation: string;
-  notes: string | null;
-  items: Array<{
-    productName: string;
-    variantTitle?: string | null;
-    unitPrice: number;
-    quantity: number;
-    subtotal: number;
-  }>;
-  downloads: DownloadItem[];
-  isVerifiedCustomer: boolean;
-}
-
-const orderData = ref<OrderStatusPayload | null>(null);
-const isCheckingStatus = ref(false);
-let pollInterval: ReturnType<typeof setInterval> | undefined;
-
-const pollAttempts = ref(0);
-const MAX_POLL_ATTEMPTS = 30;
-const isCodeCopied = ref(false);
-
-const stkCountdown = ref(60);
-let countdownTimer: ReturnType<typeof setInterval> | undefined;
-
-const showPaymentRecovery = ref(false);
-const recoveryMethod = ref<'mpesa' | 'mpesa_manual' | 'mpesa_cash' | 'paystack'>('mpesa');
-const recoveryPhone = ref(activePhone.value);
-const recoveryEmail = ref(savedEmail);
-const recoveryMpesaCode = ref('');
-const isSubmittingRecovery = ref(false);
-const isVerifyingPaystack = ref(false);
-const paystackReturnReference = computed(() => (route.query.reference as string) || '');
-
-const hasTriggeredAutoDownload = ref(false);
-
-function formatDownloadLabel(dl: DownloadItem): string {
-  const clean = (dl.label ?? '').trim();
-  if (clean) return clean;
-  const f = (dl.format || '').toLowerCase();
-  if (f === 'zip') return 'Audiobook';
-  return `${dl.format.toUpperCase()} Ebook`;
-}
-
-function formatCurrency(val: number): string {
-  return `KSh ${val.toLocaleString('en-KE')}`;
-}
-
-const isCashOrder = computed(() => orderData.value?.paymentMethod === 'mpesa_cash');
-const isDirectMpesa = computed(() => orderData.value?.paymentMethod === 'mpesa_manual');
-const isAutomatedSTK = computed(() => orderData.value?.paymentMethod === 'mpesa' || orderData.value?.paymentMethod === 'mpesa_direct');
-const isPaystackOrder = computed(() => orderData.value?.paymentMethod === 'paystack');
-const paystackCheckoutUrl = computed(
-  () => orderData.value?.paystackAuthorizationUrl || '',
-);
-
-const isPaymentPaid = computed(() => orderData.value?.paymentStatus === 'paid');
-const isPaymentFailed = computed(() => orderData.value?.paymentStatus === 'failed');
-const isPaymentPending = computed(() => orderData.value?.paymentStatus === 'pending');
-
-const hasDigitalDownloads = computed(() => {
-  return Boolean(orderData.value && orderData.value.downloads && orderData.value.downloads.length > 0);
-});
-
-const customerEmailDisplay = computed(() => {
-  return orderData.value?.customerEmail || savedEmail || 'your email';
-});
-
-const paymentMethodLabel = computed(() => {
-  if (orderData.value?.paymentMethod === 'mpesa_cash') return 'Cash on Delivery';
-  if (orderData.value?.paymentMethod === 'mpesa_manual') return 'Direct M-Pesa Till';
-  if (orderData.value?.paymentMethod === 'paystack') return 'Paystack';
-  return 'Automated M-Pesa';
-});
-
-const formattedConfirmationCode = computed(() => {
-  return orderData.value?.deliveryConfirmationCode
-    ? orderData.value.deliveryConfirmationCode.split('').join(' • ')
-    : '';
-});
-
-const orderReferenceDisplay = computed(() => {
-  return orderData.value?.orderId ? `#${orderData.value.orderId.slice(0, 8).toUpperCase()}` : '';
-});
-
-const breadcrumbItems = computed(() => [
-  { label: 'Home', to: '/' },
-  { label: 'Orders', to: '/#catalog-results' },
-  { label: orderReferenceDisplay.value || 'Confirmation' },
-]);
-
-async function fetchStatus(phoneToUse = activePhone.value): Promise<void> {
-  if (!orderId.value) return;
-
-  pollAttempts.value++;
-
-  try {
-    const data = await $fetch<OrderStatusPayload>(`/api/orders/${orderId.value}/status`, {
-      query: { phone: phoneToUse || undefined },
-    });
-    orderData.value = data;
-
-    if (data.paymentStatus === 'paid' && data.downloads && data.downloads.length > 0 && !hasTriggeredAutoDownload.value) {
-      triggerAutomaticDownload(data.downloads[0]);
-    }
-
-    if (data.paymentStatus === 'paid' || data.paymentStatus === 'failed' || isCashOrder.value) {
-      stopTimers();
-    } else if (pollAttempts.value >= MAX_POLL_ATTEMPTS) {
-      stopTimers();
-    }
-  } catch {
-    if (pollAttempts.value >= MAX_POLL_ATTEMPTS) {
-      stopTimers();
-    }
-  }
-}
-
-function triggerAutomaticDownload(item: DownloadItem): void {
-  if (typeof window === 'undefined') return;
-  hasTriggeredAutoDownload.value = true;
-
-  const downloadUrl = `/api/books/download/${item.token}?redirect=true`;
-  const link = document.createElement('a');
-  link.href = downloadUrl;
-  link.setAttribute('download', `${item.bookTitle}.${item.format}`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-
-  pushToast({
-    message: `Your download (${formatDownloadLabel(item)}) has started automatically!`,
-    variant: 'success',
-  });
-}
-
-function startCountdown(): void {
-  stkCountdown.value = 60;
-  if (countdownTimer) clearInterval(countdownTimer);
-  countdownTimer = setInterval(() => {
-    if (stkCountdown.value > 0) {
-      stkCountdown.value--;
-    } else {
-      if (countdownTimer) clearInterval(countdownTimer);
-    }
-  }, 1000);
-}
-
-function startTimers(): void {
-  stopTimers();
-  if (isAutomatedSTK.value && !isPaymentPaid.value) {
-    startCountdown();
-  }
-  if (!isCashOrder.value && !isPaymentPaid.value && !isPaymentFailed.value) {
-    pollAttempts.value = 0;
-    pollInterval = setInterval(() => fetchStatus(), 3500);
-  }
-}
-
-function stopTimers(): void {
-  if (pollInterval) {
-    clearInterval(pollInterval);
-    pollInterval = undefined;
-  }
-  if (countdownTimer) {
-    clearInterval(countdownTimer);
-    countdownTimer = undefined;
-  }
-}
-
-async function handleManualCheckStatus(): Promise<void> {
-  isCheckingStatus.value = true;
-  try {
-    await fetchStatus();
-    if (orderData.value?.paymentStatus === 'paid') {
-      pushToast({ message: 'Payment confirmed! Digital items unlocked.', variant: 'success' });
-    } else if (orderData.value?.paymentStatus === 'failed') {
-      pushToast({ message: 'Payment was not received or failed.', variant: 'error' });
-    } else {
-      pushToast({ message: 'Status is currently being verified. Please wait a moment.', variant: 'info' });
-    }
-  } finally {
-    isCheckingStatus.value = false;
-  }
-}
-
-async function handleRetryOrSwitchPayment(): Promise<void> {
-  if (recoveryMethod.value === 'mpesa' && !isValidKenyanPhone(recoveryPhone.value)) {
-    pushToast({ message: 'Enter a valid Kenyan phone number (e.g. 07XXXXXXXX)', variant: 'error' });
-    return;
-  }
-
-  if (recoveryMethod.value === 'mpesa_manual' && !recoveryMpesaCode.value.trim()) {
-    pushToast({ message: 'Enter your M-Pesa transaction reference code', variant: 'error' });
-    return;
-  }
-
-  if (recoveryMethod.value === 'paystack') {
-    const email = recoveryEmail.value.trim();
-    if (!email.includes('@') || !email.includes('.')) {
-      pushToast({ message: 'An email address is required for Paystack payments', variant: 'error' });
-      return;
-    }
-  }
-
-  isSubmittingRecovery.value = true;
-  try {
-    const cleanPhone = normalizeKenyanPhone(recoveryPhone.value);
-    const result = await $fetch<{
-      success: boolean;
-      checkoutRequestId?: string;
-      paystackReference?: string;
-      authorizationUrl?: string;
-    }>(`/api/orders/${orderId.value}/retry-payment`, {
-      method: 'POST',
-      body: {
-        paymentMethod: recoveryMethod.value,
-        phone: cleanPhone,
-        customerEmail: recoveryMethod.value === 'paystack' ? recoveryEmail.value.trim() : null,
-        mpesaCode: recoveryMethod.value === 'mpesa_manual' ? recoveryMpesaCode.value.trim().toUpperCase() : null,
-      },
-    });
-
-    if (result.authorizationUrl) {
-      window.location.href = result.authorizationUrl;
-      return;
-    }
-
-    pushToast({ message: 'Payment method updated! Initiating verification...', variant: 'success' });
-    showPaymentRecovery.value = false;
-    activePhone.value = cleanPhone;
-
-    await fetchStatus(cleanPhone);
-    startTimers();
-  } catch (err: any) {
-    pushToast({ message: err.data?.message || err.statusMessage || 'Failed to update payment method', variant: 'error' });
-  } finally {
-    isSubmittingRecovery.value = false;
-  }
-}
-
-async function verifyPaystackReturn(): Promise<void> {
-  const reference = paystackReturnReference.value || orderData.value?.paystackReference;
-  if (!orderId.value || !reference || isVerifyingPaystack.value) return;
-
-  isVerifyingPaystack.value = true;
-  try {
-    await $fetch(`/api/orders/${orderId.value}/verify-paystack`, {
-      method: 'POST',
-      body: { reference },
-    });
-    await fetchStatus();
-    if (orderData.value?.paymentStatus === 'paid') {
-      pushToast({ message: 'Paystack payment confirmed!', variant: 'success' });
-    } else {
-      pushToast({ message: 'Payment is still processing. We will keep checking.', variant: 'info' });
-    }
-  } catch (err: any) {
-    pushToast({
-      message: err.data?.message || err.statusMessage || 'Could not verify Paystack payment yet',
-      variant: 'error',
-    });
-  } finally {
-    isVerifyingPaystack.value = false;
-  }
-}
-
-function resumePaystackCheckout(): void {
-  const url = paystackCheckoutUrl.value;
-  if (url) window.location.href = url;
-}
-
-function handleSearch(queryText: string): void {
-  router.push({ path: '/', query: { q: queryText } });
-}
-
-function handleCategorySelect(category: string): void {
-  router.push({ path: '/', query: { category } });
-}
-
-onMounted(() => {
-  if (!orderId.value) {
-    router.replace('/');
-    return;
-  }
-  fetchStatus().then(() => {
-    startTimers();
-    if (paystackReturnReference.value || isPaystackOrder.value) {
-      verifyPaystackReturn();
-    }
-  });
-});
-
-onUnmounted(() => {
-  stopTimers();
-});
-
-function copyConfirmationCode(): void {
-  const code = orderData.value?.deliveryConfirmationCode;
-  if (!code || !navigator.clipboard) return;
-
-  navigator.clipboard.writeText(code);
-  isCodeCopied.value = true;
-  pushToast({ message: 'Delivery code copied to clipboard!', variant: 'success' });
-  setTimeout(() => (isCodeCopied.value = false), 2200);
-}
-
-const whatsappHelpUrl = computed(() => {
-  if (!orderData.value) {
-    return buildWhatsAppLink('Hello Flemela Bookstore Concierge, I need assistance with my book order.');
-  }
-  const orderRef = orderData.value.orderId.slice(0, 8).toUpperCase();
-  const paymentRef = orderData.value.paymentReference ? ` (M-Pesa Ref: ${orderData.value.paymentReference})` : '';
-  const text = `Hello Flemela Bookstore Concierge, I need assistance with Order #${orderRef}${paymentRef}. Customer: ${orderData.value.customerName}.`;
-  return buildWhatsAppLink(text);
-});
-</script>
-
-<template>
-	<div class="min-h-screen flex flex-col bg-paper-canvas text-[#141E1A] antialiased font-sans">
-		<PromoTickerStrip :messages="tickerItems" />
-		<StoreNavbar @search="handleSearch" @select-category="handleCategorySelect" />
-
-		<main class="max-w-3xl mx-auto w-full py-4 sm:py-6 px-4 sm:px-6 flex-1 space-y-4">
-			<Breadcrumbs :items="breadcrumbItems" />
-
-			<div class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-9 space-y-7">
-
-				<!-- STATE A: PAYMENT PENDING (STK / DIRECT TILL / PAYSTACK) -->
-				<div v-if="isPaymentPending && !isCashOrder" class="space-y-6">
-					<!-- 0. Paystack Hosted Checkout Pending -->
-					<div v-if="isPaystackOrder"
-						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
-						<div class="flex items-start gap-4">
-							<div
-								class="w-10 h-10 rounded-full bg-[#E8750D] text-white flex items-center justify-center shadow-xs flex-shrink-0">
-								<CreditCard :size="20" />
-							</div>
-							<div class="space-y-1 flex-1">
-								<span
-									class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#C25E00] block">
-									Paystack Checkout • Awaiting Payment
-								</span>
-								<h2 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">
-									Complete Your Payment Securely
-								</h2>
-								<p class="text-xs sm:text-sm text-[#5F6964] leading-relaxed">
-									Use the secure Paystack checkout link below to pay
-									<strong class="text-[#141E1A] font-mono">{{ orderData ?
-										formatCurrency(orderData.total) : 'your order' }}</strong>. You will return here
-									automatically after payment.
-								</p>
-							</div>
-						</div>
-
-						<div
-							class="pt-3 border-t border-orange-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
-							<div class="flex items-center gap-2 font-medium text-[#5F6964]">
-								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
-								<span>Listening for Paystack confirmation...</span>
-							</div>
-
-							<div class="flex items-center gap-2">
-								<button v-if="paystackCheckoutUrl" type="button"
-									class="px-3 py-1.5 bg-[#E8750D] hover:bg-[#C25E00] text-white rounded-lg font-bold transition-colors cursor-pointer text-xs"
-									@click="resumePaystackCheckout">
-									Resume Paystack Checkout
-								</button>
-
-								<button type="button"
-									class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg font-semibold text-[#141E1A] transition-colors cursor-pointer text-xs"
-									@click="showPaymentRecovery = !showPaymentRecovery">
-									Change Payment Method
-								</button>
-
-								<button type="button"
-									class="px-3.5 py-1.5 bg-[#141E1A] hover:bg-black text-white rounded-lg font-bold flex items-center gap-1.5 shadow-subtle cursor-pointer transition-all disabled:opacity-50 text-xs"
-									:disabled="isVerifyingPaystack || isCheckingStatus" @click="handleManualCheckStatus">
-									<RefreshCw :size="12" :class="{ 'animate-spin': isCheckingStatus || isVerifyingPaystack }" />
-									<span>Check Status</span>
-								</button>
-							</div>
-						</div>
-					</div>
-
-					<!-- 1. Automated STK Push Pending Radar -->
-					<div v-if="isAutomatedSTK"
-						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
-						<div class="flex items-start gap-4">
-							<div class="relative w-11 h-11 flex items-center justify-center flex-shrink-0 mt-0.5">
-								<span class="absolute w-full h-full rounded-full bg-[#E8750D]/20 animate-ping" />
-								<div
-									class="w-10 h-10 rounded-full bg-[#E8750D] text-white flex items-center justify-center shadow-xs">
-									<Zap :size="20" />
-								</div>
-							</div>
-
-							<div class="space-y-1.5 flex-1">
-								<div class="flex items-center justify-between">
-									<span
-										class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#C25E00]">
-										Safaricom STK Prompt Sent
-									</span>
-									<span
-										class="text-xs font-mono font-bold text-[#141E1A] bg-white px-2 py-0.5 rounded border border-slate-200">
-										{{ stkCountdown }}s
-									</span>
-								</div>
-								<h2 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">
-									Please Check Your Mobile Screen
-								</h2>
-								<p class="text-xs sm:text-sm text-[#5F6964] leading-relaxed">
-									Enter your <strong>M-Pesa PIN</strong> to authorize payment of
-									<strong class="text-[#141E1A] font-mono">{{ orderData ?
-										formatCurrency(orderData.total) : 'your order' }}</strong>.
-								</p>
-							</div>
-						</div>
-
-						<!-- Recovery & Status Bar -->
-						<div
-							class="pt-3 border-t border-orange-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
-							<div class="flex items-center gap-2 font-medium text-[#5F6964]">
-								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
-								<span>Listening for Safaricom confirmation...</span>
-							</div>
-
-							<div class="flex items-center gap-2">
-								<button type="button"
-									class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg font-semibold text-[#141E1A] transition-colors cursor-pointer text-xs"
-									@click="showPaymentRecovery = !showPaymentRecovery">
-									Change Payment Method
-								</button>
-
-								<button type="button"
-									class="px-3.5 py-1.5 bg-[#141E1A] hover:bg-black text-white rounded-lg font-bold flex items-center gap-1.5 shadow-subtle cursor-pointer transition-all disabled:opacity-50 text-xs"
-									:disabled="isCheckingStatus" @click="handleManualCheckStatus">
-									<RefreshCw :size="12" :class="{ 'animate-spin': isCheckingStatus }" />
-									<span>Check Status</span>
-								</button>
-							</div>
-						</div>
-					</div>
-
-					<!-- 2. Direct Till Transfer (Manual Reference Submitted) -->
-					<div v-else-if="isDirectMpesa"
-						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
-						<div class="flex items-start gap-4">
-							<div
-								class="w-10 h-10 rounded-full bg-[#E8750D] text-white flex items-center justify-center shadow-xs flex-shrink-0">
-								<Clock :size="20" />
-							</div>
-							<div class="space-y-1 flex-1">
-								<span
-									class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#C25E00] block">
-									Reference Received • Under Verification
-								</span>
-								<h2 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">
-									Verifying Your M-Pesa Deposit
-								</h2>
-								<p class="text-xs sm:text-sm text-[#5F6964] leading-relaxed">
-									Thank you, <strong>{{ orderData?.customerName }}</strong>. Our team is validating
-									your reference code against our till records.
-								</p>
-							</div>
-						</div>
-
-						<div
-							class="bg-white rounded-xl p-4 border border-slate-200 text-xs text-[#141E1A] space-y-2 shadow-2xs">
-							<div class="flex justify-between items-center text-[#5F6964]">
-								<span>Submitted Code:</span>
-								<span
-									class="font-mono font-bold text-[#141E1A] text-sm tracking-wider uppercase bg-slate-100 px-2.5 py-1 rounded border border-slate-200">
-									{{ orderData?.paymentReference || 'SUBMITTED' }}
-								</span>
-							</div>
-							<div class="flex justify-between items-center text-[#5F6964]">
-								<span>Total Amount:</span>
-								<span class="font-mono font-bold text-[#141E1A] tabular-figure">
-									{{ orderData ? formatCurrency(orderData.total) : '' }}
-								</span>
-							</div>
-						</div>
-
-						<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-							<span class="text-[11px] text-[#5F6964] flex items-center gap-1.5 font-medium">
-								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
-								<span>eBook downloads unlock automatically upon verification.</span>
-							</span>
-
-							<div class="flex items-center gap-2">
-								<a :href="whatsappHelpUrl" target="_blank" rel="noopener noreferrer"
-									class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs">
-									<MessageCircle :size="13" class="text-emerald-700" />
-									<span>Verify on WhatsApp</span>
-								</a>
-
-								<button type="button"
-									class="px-3.5 py-1.5 bg-[#141E1A] hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-subtle cursor-pointer transition-all disabled:opacity-50"
-									:disabled="isCheckingStatus" @click="handleManualCheckStatus">
-									<RefreshCw :size="12" :class="{ 'animate-spin': isCheckingStatus }" />
-									<span>Check Status</span>
-								</button>
-							</div>
-						</div>
-					</div>
-				</div>
-
-				<!-- STATE B: PAYMENT REJECTED / FAILED -->
-				<div v-else-if="isPaymentFailed"
-					class="bg-red-50 border border-red-200 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
-					<div class="flex items-start gap-4">
-						<AlertTriangle :size="26" class="text-red-600 flex-shrink-0 mt-0.5" />
-						<div class="space-y-1 flex-1">
-							<span class="text-[10px] font-mono uppercase font-bold tracking-wider text-red-700 block">
-								Payment Not Completed
-							</span>
-							<h2 class="font-display font-bold text-base sm:text-lg text-red-950">
-								Payment Request Was Cancelled or Timed Out
-							</h2>
-							<p class="text-xs sm:text-sm text-red-800 leading-relaxed">
-								The prompt was not approved. You can switch to another payment method or re-attempt
-								below without re-entering your order.
-							</p>
-						</div>
-					</div>
-
-					<div class="pt-2">
-						<button type="button"
-							class="px-4 py-2 bg-red-700 hover:bg-red-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-xs"
-							@click="showPaymentRecovery = true">
-							Retry / Select Payment Method
-						</button>
-					</div>
-				</div>
-
-				<!-- RECOVERY DRAWER: In-Place Payment Switcher -->
-				<div v-if="showPaymentRecovery"
-					class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4 shadow-soft animate-in fade-in">
-					<div class="flex items-center justify-between border-b border-slate-200 pb-2">
-						<h3 class="font-display font-bold text-xs sm:text-sm text-[#141E1A]">
-							Select Alternate Payment Method
-						</h3>
-						<button type="button" class="text-xs text-[#5F6964] underline cursor-pointer"
-							@click="showPaymentRecovery = false">
-							Close
-						</button>
-					</div>
-
-					<div class="space-y-2.5 text-xs">
-						<label class="flex items-center gap-2 cursor-pointer font-semibold">
-							<input type="radio" value="mpesa" v-model="recoveryMethod" />
-							<span>Retry Automated M-Pesa STK Push</span>
-						</label>
-
-						<div v-if="recoveryMethod === 'mpesa'" class="pl-6 space-y-1">
-							<input v-model="recoveryPhone" type="tel" placeholder="07XXXXXXXX or 01XXXXXXXX"
-								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono w-full max-w-xs outline-none" />
-						</div>
-
-						<label class="flex items-center gap-2 cursor-pointer font-semibold">
-							<input type="radio" value="mpesa_manual" v-model="recoveryMethod" />
-							<span>Pay Directly to Buy Goods Till (174379)</span>
-						</label>
-
-						<div v-if="recoveryMethod === 'mpesa_manual'" class="pl-6 space-y-1">
-							<input v-model="recoveryMpesaCode" type="text"
-								placeholder="Paste new M-Pesa reference (e.g. SH12AB34CD)"
-								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono uppercase tracking-wider w-full max-w-xs outline-none" />
-						</div>
-
-						<label v-if="storeMetadata?.paystack_enabled" class="flex items-center gap-2 cursor-pointer font-semibold">
-							<input type="radio" value="paystack" v-model="recoveryMethod" />
-							<span>Pay with Paystack (secure hosted checkout)</span>
-						</label>
-
-						<div v-if="recoveryMethod === 'paystack'" class="pl-6 space-y-1">
-							<input v-model="recoveryEmail" type="email" placeholder="Email for Paystack receipt"
-								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs w-full max-w-xs outline-none" />
-						</div>
-					</div>
-
-					<div class="pt-2 flex justify-end gap-2">
-						<button type="button"
-							class="px-4 py-2 bg-[#141E1A] text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors cursor-pointer disabled:opacity-50"
-							:disabled="isSubmittingRecovery" @click="handleRetryOrSwitchPayment">
-							{{ isSubmittingRecovery ? 'Submitting...' : 'Submit & Proceed' }}
-						</button>
-					</div>
-				</div>
-
-				<!-- STATE C: PAYMENT ACCEPTED (CONFIRMATION) -->
-				<div v-if="isPaymentPaid || isCashOrder || orderData?.status === 'confirmed' || orderData?.status === 'delivered'"
-					class="space-y-6">
-					<!-- 1. Verified Payment Badge -->
-					<div v-if="isPaymentPaid && !isCashOrder"
-						class="text-center space-y-2 pb-5 border-b border-slate-100">
-						<div
-							class="w-13 h-13 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto shadow-sm">
-							<CheckCircle2 :size="28" class="text-emerald-700" />
-						</div>
-						<span
-							class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-							Payment Verified &amp; Approved
-						</span>
-						<h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#141E1A]">
-							Your Books Are Ready!
-						</h1>
-						<p class="text-xs sm:text-sm text-[#5F6964] max-w-md mx-auto">
-							Thank you, <strong>{{ orderData?.customerName }}</strong>. Your reading purchase has been
-							approved.
-						</p>
-					</div>
-
-					<!-- 2. Automatic Email Confirmation Dispatch Notice -->
-					<div v-if="hasDigitalDownloads && isPaymentPaid"
-						class="p-4 bg-emerald-50/80 border border-emerald-300 rounded-2xl flex items-center gap-3.5 text-xs text-emerald-950 shadow-2xs">
-						<div
-							class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-							<MailCheck :size="18" />
-						</div>
-						<div>
-							<strong class="font-semibold text-emerald-900 block">Permanent Backup Dispatched via
-								Email</strong>
-							<span class="text-emerald-950/80">
-								A permanent receipt with direct eBook recovery links has been sent to <strong>{{
-									customerEmailDisplay }}</strong>.
-							</span>
-						</div>
-					</div>
-					<!-- 3. Digital Downloads Vault -->
-					<div v-if="hasDigitalDownloads" class="space-y-3.5">
-						<div class="flex items-center justify-between">
-							<h3
-								class="font-display font-bold text-sm text-[#141E1A] uppercase tracking-wider flex items-center gap-2">
-								<Download :size="16" class="text-emerald-700" /> Your Digital Editions (Direct Download)
-							</h3>
-							<span
-								class="text-[10px] text-emerald-800 font-mono font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-								Access Valid: 90 Days
-							</span>
-						</div>
-
-						<div class="grid sm:grid-cols-2 gap-3.5">
-							<div v-for="dl in orderData!.downloads" :key="dl.token"
-								class="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3.5 flex flex-col justify-between shadow-soft hover:shadow-card transition-shadow">
-								<div class="space-y-1">
-									<span
-										class="text-[9px] font-mono font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#141E1A] text-white">
-										{{ formatDownloadLabel(dl) }}
-									</span>
-									<h4 class="text-xs sm:text-sm font-bold text-[#141E1A] mt-1 line-clamp-1">{{
-										dl.bookTitle }}</h4>
-									<p class="text-[11px] text-[#5F6964]">Downloads remaining: {{ dl.maxDownloads -
-										dl.downloadCount }}</p>
-								</div>
-
-								<a :href="`/api/books/download/${dl.token}?redirect=true`" target="_blank"
-									class="bg-[#141E1A] hover:bg-black text-white text-xs font-bold uppercase tracking-wider py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-subtle cursor-pointer active:scale-[0.98]">
-									<Download :size="14" class="text-gold-300" />
-									<span>Download {{ formatDownloadLabel(dl) }}</span>
-								</a>
-							</div>
-						</div>
-					</div>
-
-					<!-- 4. Physical Delivery Handover Code -->
-					<div v-if="orderData?.deliveryConfirmationCode && orderData?.deliveryType === 'delivery'"
-						class="p-5 sm:p-6 bg-slate-50 border-2 border-dashed border-[#E8750D]/40 rounded-2xl text-center space-y-2 shadow-soft">
-						<span
-							class="text-xs font-bold uppercase text-[#141E1A] flex items-center justify-center gap-1.5 tracking-wider font-mono">
-							<KeyRound :size="15" class="text-[#E8750D]" /> Courier Delivery Handover Code
-						</span>
-						<div class="flex items-center justify-center gap-3">
-							<span
-								class="font-mono text-2xl sm:text-3xl font-extrabold text-[#141E1A] tracking-widest bg-white px-6 py-1.5 rounded-xl border border-slate-200 shadow-xs">
-								{{ formattedConfirmationCode }}
-							</span>
-							<button type="button"
-								class="p-2.5 bg-white rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer shadow-xs"
-								title="Copy verification code" @click="copyConfirmationCode">
-								<component :is="isCodeCopied ? Check : Copy" :size="16"
-									:class="isCodeCopied ? 'text-emerald-700' : 'text-[#141E1A]'" />
-							</button>
-						</div>
-						<p class="text-[11px] text-[#5F6964] max-w-sm mx-auto">
-							Read this 4-digit code to your dispatch rider upon delivery to confirm safe handover.
-						</p>
-					</div>
-
-					<!-- 5. Order Summary -->
-					<div class="border-t border-slate-100 pt-4 space-y-2.5 text-xs">
-						<div class="flex justify-between items-center text-[#5F6964]">
-							<span>Order Reference</span>
-							<span class="font-mono font-bold text-[#141E1A]">{{ orderReferenceDisplay }}</span>
-						</div>
-						<div class="flex justify-between items-center text-[#5F6964]">
-							<span>Payment Mode</span>
-							<span class="font-mono font-bold text-[#141E1A] uppercase">
-								{{ paymentMethodLabel }}
-							</span>
-						</div>
-						<div v-if="orderData?.paymentReference"
-							class="flex justify-between items-center text-[#5F6964]">
-							<span>M-Pesa Reference</span>
-							<span
-								class="font-mono font-bold text-[#141E1A] uppercase bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-								{{ orderData.paymentReference }}
-							</span>
-						</div>
-						<div class="flex justify-between items-center text-[#5F6964]">
-							<span>Fulfillment Location</span>
-							<span class="font-medium text-[#141E1A] truncate max-w-xs">{{ orderData?.deliveryLocation
-								}}</span>
-						</div>
-						<div
-							class="flex justify-between items-baseline pt-2.5 border-t border-slate-100 text-sm font-bold text-[#141E1A]">
-							<span>Total Amount</span>
-							<span
-								class="font-display font-extrabold text-[#141E1A] font-mono tabular-figure text-base sm:text-lg">
-								{{ orderData ? formatCurrency(orderData.total) : '' }}
-							</span>
-						</div>
-					</div>
-
-					<!-- Actions -->
-					<div class="pt-2 flex flex-wrap gap-3.5">
-						<a :href="whatsappHelpUrl" target="_blank" rel="noopener noreferrer"
-							class="flex-1 min-w-[200px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-xs font-bold uppercase py-3.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer">
-							<MessageCircle :size="15" class="text-emerald-700" /> WhatsApp Concierge Desk
-						</a>
-
-						<NuxtLink to="/"
-							class="flex-1 min-w-[200px] bg-[#141E1A] hover:bg-black text-white text-xs font-bold uppercase py-3.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-medium cursor-pointer">
-							<ShoppingBag :size="15" class="text-gold-300" /> Return to Bookstore
-							<ArrowRight :size="14" />
-						</NuxtLink>
-					</div>
-				</div>
-
-			</div>
-		</main>
-
-		<ToastContainer />
-	</div>
 </template>
 </file>
 
@@ -15487,251 +14672,346 @@ async function handleSubmit() {
 </script>
 </file>
 
-<file path="pages/checkout/index.vue">
-<!-- pages/checkout/index.vue -->
+<file path="pages/checkout/confirm.vue">
+<!-- pages/checkout/confirm.vue -->
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import {
-  ArrowLeft,
-  ShoppingBag,
-  Download,
-  User,
-  Phone,
-  Mail,
-  FileText,
-  Zap,
-  CreditCard,
-  ShieldCheck,
-  AlertCircle,
-  MapPin,
-  Building,
-  Home,
   CheckCircle2,
+  AlertTriangle,
+  CreditCard,
+  Download,
   Copy,
   Check,
-  Navigation,
+  ShoppingBag,
+  ArrowRight,
+  KeyRound,
   RefreshCw,
+  Clock,
+  MessageCircle,
+  Zap,
+  MailCheck,
 } from 'lucide-vue-next';
 import PromoTickerStrip from '~/components/storefront/PromoTickerStrip.vue';
 import StoreNavbar from '~/components/storefront/StoreNavbar.vue';
 import Breadcrumbs from '~/components/storefront/Breadcrumbs.vue';
-import DeliveryTypeStep, { type DeliveryType } from '~/components/storefront/DeliveryTypeStep.vue';
-import LeafletPinPicker from '~/components/storefront/LeafletPinPicker.vue';
 import ToastContainer from '~/components/ui/ToastContainer.vue';
-import { useCart } from '~/composables/useCart';
 import { useToast } from '~/composables/useToast';
-import { normalizeKenyanPhone, isValidKenyanPhone, detectKenyanCarrier } from '~/utils/phone';
+import { normalizeKenyanPhone, isValidKenyanPhone, buildWhatsAppLink } from '~/utils/phone';
 
+const route = useRoute();
 const router = useRouter();
-const { items, totalItems, subtotal, hasPhysicalItems, hasDigitalItems, clearCart } = useCart();
 const { push: pushToast } = useToast();
+
+const orderId = computed(() => (route.query.orderId as string) || '');
+const phoneParam = computed(() => (route.query.phone as string) || '');
 
 const { data: storeMetadata } = await useFetch<any>('/api/stores/current');
 const tickerItems = computed(() => storeMetadata.value?.promo_ticker || []);
 
-// Live hub + delivery fee config (falls back to Diamond Mall defaults server-side)
-const { data: hubConfig } = await useFetch<{
-  name: string;
-  lat: number;
-  lng: number;
-  address_text: string | null;
-  base_distance_km: number;
-  base_delivery_fee: number;
-  fee_per_km: number;
-  max_delivery_radius_km: number;
-}>('/api/location');
+// Hydrate phone from URL or checkout session storage
+const savedPhone = process.client ? sessionStorage.getItem('flemela_last_checkout_phone') || '' : '';
+const savedEmail = process.client ? sessionStorage.getItem('flemela_last_checkout_email') || '' : '';
+const activePhone = ref(phoneParam.value || savedPhone);
 
-const breadcrumbItems = [
-  { label: 'Home', to: '/' },
-  { label: 'Reading Cart', to: '/#catalog-results' },
-  { label: 'Secure Checkout' },
-];
-
-onMounted(() => {
-  if (items.value.length === 0) {
-    router.replace('/');
-  }
-});
-
-// Customer & Order Form State
-const customerName = ref('');
-const customerPhone = ref('');
-const customerEmail = ref('');
-const deliveryType = ref<DeliveryType>('delivery');
-const estate = ref('');
-const landmark = ref('');
-const houseNumber = ref('');
-const notes = ref('');
-const mpesaCode = ref('');
-const paymentMethod = ref<'mpesa_manual' | 'mpesa' | 'mpesa_cash' | 'paystack'>('mpesa_manual');
-const paystackEnabled = computed(() => Boolean(storeMetadata.value?.paystack_enabled));
-
-// Store Till Number
-const STORE_TILL_NUMBER = '174379';
-const isTillCopied = ref(false);
-
-function copyTillNumber(): void {
-  if (!navigator.clipboard) return;
-  navigator.clipboard.writeText(STORE_TILL_NUMBER);
-  isTillCopied.value = true;
-  pushToast({ message: `Till number ${STORE_TILL_NUMBER} copied!`, variant: 'success' });
-  setTimeout(() => (isTillCopied.value = false), 2200);
+interface DownloadItem {
+  bookTitle: string;
+  format: string;
+  token: string;
+  downloadUrl: string;
+  expiresAt: string;
+  maxDownloads: number;
+  downloadCount: number;
+  label?: string | null;
 }
 
-// Live Hub Config with safe fallbacks (fetch may resolve to null on hard outage)
-const HUB_COORDS = computed(() => {
-  const h = hubConfig.value;
-  return {
-    lat: Number(h?.lat ?? -1.2612),
-    lng: Number(h?.lng ?? 36.8167),
-    baseKm: Number(h?.base_distance_km ?? 2.0),
-    baseFee: Number(h?.base_delivery_fee ?? 100),
-    feePerKm: Number(h?.fee_per_km ?? 25),
-    maxRadiusKm: Number(h?.max_delivery_radius_km ?? 15),
-    name: h?.name ?? 'Diamond Mall Hub',
-    address: h?.address_text ?? 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
-  };
-});
+interface OrderStatusPayload {
+  orderId: string;
+  customerName: string;
+  customerEmail: string | null;
+  total: number;
+  status: 'pending' | 'confirmed' | 'assigned' | 'out_for_delivery' | 'delivered' | 'cancelled';
+  paymentMethod: string;
+  paymentStatus: 'pending' | 'paid' | 'failed';
+  paymentReference: string | null;
+  mpesaReceiptNumber: string | null;
+  checkoutRequestId?: string | null;
+  paystackReference?: string | null;
+  paystackAuthorizationUrl?: string | null;
+  paystackAttemptStatus?: string | null;
+  deliveryType: 'delivery' | 'pickup';
+  deliveryFee: number;
+  deliveryFeeStatus: 'known' | 'needs_merchant_confirmation';
+  deliveryConfirmationCode: string | null;
+  deliveryLocation: string;
+  notes: string | null;
+  items: Array<{
+    productName: string;
+    variantTitle?: string | null;
+    unitPrice: number;
+    quantity: number;
+    subtotal: number;
+  }>;
+  downloads: DownloadItem[];
+  isVerifiedCustomer: boolean;
+}
 
-// Customer GPS Pin State
-const customerLat = ref<number | null>(null);
-const customerLng = ref<number | null>(null);
-const deliveryFee = ref<number>(100);
-const deliveryFeeStatus = ref<'known' | 'needs_merchant_confirmation'>('known');
-const isLocatingCustomer = ref(false);
+const orderData = ref<OrderStatusPayload | null>(null);
+const isCheckingStatus = ref(false);
+let pollInterval: ReturnType<typeof setInterval> | undefined;
 
-const isSubmitting = ref(false);
-const formError = ref<string | null>(null);
+const pollAttempts = ref(0);
+const MAX_POLL_ATTEMPTS = 30;
+const isCodeCopied = ref(false);
 
-const detectedCarrier = computed(() => detectKenyanCarrier(customerPhone.value));
+const stkCountdown = ref(60);
+let countdownTimer: ReturnType<typeof setInterval> | undefined;
+
+const showPaymentRecovery = ref(false);
+const recoveryMethod = ref<'mpesa' | 'mpesa_manual' | 'mpesa_cash' | 'paystack'>('mpesa');
+const recoveryPhone = ref(activePhone.value);
+const recoveryEmail = ref(savedEmail);
+const recoveryMpesaCode = ref('');
+const isSubmittingRecovery = ref(false);
+const isVerifyingPaystack = ref(false);
+const paystackReturnReference = computed(() => (route.query.reference as string) || '');
+
+const hasTriggeredAutoDownload = ref(false);
+
+function formatDownloadLabel(dl: DownloadItem): string {
+  const clean = (dl.label ?? '').trim();
+  if (clean) return clean;
+  const f = (dl.format || '').toLowerCase();
+  if (f === 'zip') return 'Audiobook';
+  return `${dl.format.toUpperCase()} Ebook`;
+}
 
 function formatCurrency(val: number): string {
   return `KSh ${val.toLocaleString('en-KE')}`;
 }
 
-function computeHaversineDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return Math.round(R * c * 10) / 10;
-}
+const isCashOrder = computed(() => orderData.value?.paymentMethod === 'mpesa_cash');
+const isDirectMpesa = computed(() => orderData.value?.paymentMethod === 'mpesa_manual');
+const isAutomatedSTK = computed(() => orderData.value?.paymentMethod === 'mpesa' || orderData.value?.paymentMethod === 'mpesa_direct');
+const isPaystackOrder = computed(() => orderData.value?.paymentMethod === 'paystack');
+const paystackCheckoutUrl = computed(
+  () => orderData.value?.paystackAuthorizationUrl || '',
+);
 
-const fullDeliveryAddress = computed(() => {
-  if (!hasPhysicalItems.value) return 'Instant digital delivery (eBook)';
-  if (deliveryType.value === 'pickup') return `Store pickup — ${HUB_COORDS.value.name}`;
+const isPaymentPaid = computed(() => orderData.value?.paymentStatus === 'paid');
+const isPaymentFailed = computed(() => orderData.value?.paymentStatus === 'failed');
+const isPaymentPending = computed(() => orderData.value?.paymentStatus === 'pending');
 
-  const parts = [
-    estate.value.trim(),
-    landmark.value.trim() ? `Near ${landmark.value.trim()}` : '',
-    houseNumber.value.trim() ? `House/Door: ${houseNumber.value.trim()}` : '',
-  ].filter(Boolean);
-
-  return parts.join(' • ') || 'Nairobi delivery';
+const hasDigitalDownloads = computed(() => {
+  return Boolean(orderData.value && orderData.value.downloads && orderData.value.downloads.length > 0);
 });
 
-const isFormValid = computed(() => {
-  const hasName = customerName.value.trim().length > 0;
-  const hasValidPhone = isValidKenyanPhone(customerPhone.value);
-  const email = customerEmail.value.trim();
-  const hasValidEmail = email.length > 3 && email.includes('@') && email.includes('.');
-
-  if (!hasName || !hasValidPhone) return false;
-
-  if (paymentMethod.value === 'mpesa_manual' && !mpesaCode.value.trim()) {
-    return false;
-  }
-
-  if (paymentMethod.value === 'paystack' && !hasValidEmail) {
-    return false;
-  }
-
-  if (hasPhysicalItems.value && deliveryType.value === 'delivery') {
-    return estate.value.trim().length > 0;
-  }
-
-  return true;
+const customerEmailDisplay = computed(() => {
+  return orderData.value?.customerEmail || savedEmail || 'your email';
 });
 
-const totalToPay = computed(() => {
-  if (!hasPhysicalItems.value || deliveryType.value === 'pickup') {
-    return subtotal.value;
-  }
-  const feeToAdd = deliveryFeeStatus.value === 'known' ? deliveryFee.value : 0;
-  return Math.round((subtotal.value + feeToAdd) * 100) / 100;
+const paymentMethodLabel = computed(() => {
+  if (orderData.value?.paymentMethod === 'mpesa_cash') return 'Cash on Delivery';
+  if (orderData.value?.paymentMethod === 'mpesa_manual') return 'Direct M-Pesa Till';
+  if (orderData.value?.paymentMethod === 'paystack') return 'Paystack';
+  return 'Automated M-Pesa';
 });
 
-const payOnDeliveryLabel = computed(() => {
-  return deliveryType.value === 'delivery'
-    ? 'Pay on delivery / courier handover'
-    : 'Pay at store pickup';
+const formattedConfirmationCode = computed(() => {
+  return orderData.value?.deliveryConfirmationCode
+    ? orderData.value.deliveryConfirmationCode.split('').join(' • ')
+    : '';
 });
 
-const submitButtonLabel = computed(() => {
-  if (paymentMethod.value === 'mpesa_manual') {
-    return `Complete order • ${formatCurrency(totalToPay.value)}`;
-  }
-  if (paymentMethod.value === 'mpesa') {
-    return `Pay ${formatCurrency(totalToPay.value)} via M-Pesa`;
-  }
-  if (paymentMethod.value === 'paystack') {
-    return `Pay ${formatCurrency(totalToPay.value)} via Paystack`;
-  }
-  return `Confirm order • ${formatCurrency(totalToPay.value)}`;
+const orderReferenceDisplay = computed(() => {
+  return orderData.value?.orderId ? `#${orderData.value.orderId.slice(0, 8).toUpperCase()}` : '';
 });
 
-function handleMapPinUpdate(coords: { lat: number; lng: number }): void {
-  customerLat.value = coords.lat;
-  customerLng.value = coords.lng;
-  if (!estate.value) estate.value = 'Pinned map location';
+const breadcrumbItems = computed(() => [
+  { label: 'Home', to: '/' },
+  { label: 'Orders', to: '/#catalog-results' },
+  { label: orderReferenceDisplay.value || 'Confirmation' },
+]);
 
-  const hub = HUB_COORDS.value;
-  const distance = computeHaversineDistanceKm(hub.lat, hub.lng, coords.lat, coords.lng);
-  if (distance > hub.maxRadiusKm) {
-    deliveryFeeStatus.value = 'needs_merchant_confirmation';
-    deliveryFee.value = 0;
-  } else {
-    deliveryFeeStatus.value = 'known';
-    const billableKm = Math.max(0, distance - hub.baseKm);
-    deliveryFee.value = Math.round(hub.baseFee + billableKm * hub.feePerKm);
+async function fetchStatus(phoneToUse = activePhone.value): Promise<void> {
+  if (!orderId.value) return;
+
+  pollAttempts.value++;
+
+  try {
+    const data = await $fetch<OrderStatusPayload>(`/api/orders/${orderId.value}/status`, {
+      query: { phone: phoneToUse || undefined },
+    });
+    orderData.value = data;
+
+    if (data.paymentStatus === 'paid' && data.downloads && data.downloads.length > 0 && !hasTriggeredAutoDownload.value) {
+      triggerAutomaticDownload(data.downloads[0]);
+    }
+
+    if (data.paymentStatus === 'paid' || data.paymentStatus === 'failed' || isCashOrder.value) {
+      stopTimers();
+    } else if (pollAttempts.value >= MAX_POLL_ATTEMPTS) {
+      stopTimers();
+    }
+  } catch {
+    if (pollAttempts.value >= MAX_POLL_ATTEMPTS) {
+      stopTimers();
+    }
   }
 }
 
-function handleUseCustomerLocation(): void {
-  if (!process.client || !navigator.geolocation) {
-    pushToast({ message: 'Geolocation is not supported by your browser.', variant: 'error' });
+function triggerAutomaticDownload(item: DownloadItem): void {
+  if (typeof window === 'undefined') return;
+  hasTriggeredAutoDownload.value = true;
+
+  const downloadUrl = `/api/books/download/${item.token}?redirect=true`;
+  const link = document.createElement('a');
+  link.href = downloadUrl;
+  link.setAttribute('download', `${item.bookTitle}.${item.format}`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  pushToast({
+    message: `Your download (${formatDownloadLabel(item)}) has started automatically!`,
+    variant: 'success',
+  });
+}
+
+function startCountdown(): void {
+  stkCountdown.value = 60;
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(() => {
+    if (stkCountdown.value > 0) {
+      stkCountdown.value--;
+    } else {
+      if (countdownTimer) clearInterval(countdownTimer);
+    }
+  }, 1000);
+}
+
+function startTimers(): void {
+  stopTimers();
+  if (isAutomatedSTK.value && !isPaymentPaid.value) {
+    startCountdown();
+  }
+  if (!isCashOrder.value && !isPaymentPaid.value && !isPaymentFailed.value) {
+    pollAttempts.value = 0;
+    pollInterval = setInterval(() => fetchStatus(), 3500);
+  }
+}
+
+function stopTimers(): void {
+  if (pollInterval) {
+    clearInterval(pollInterval);
+    pollInterval = undefined;
+  }
+  if (countdownTimer) {
+    clearInterval(countdownTimer);
+    countdownTimer = undefined;
+  }
+}
+
+async function handleManualCheckStatus(): Promise<void> {
+  isCheckingStatus.value = true;
+  try {
+    await fetchStatus();
+    if (orderData.value?.paymentStatus === 'paid') {
+      pushToast({ message: 'Payment confirmed! Digital items unlocked.', variant: 'success' });
+    } else if (orderData.value?.paymentStatus === 'failed') {
+      pushToast({ message: 'Payment was not received or failed.', variant: 'error' });
+    } else {
+      pushToast({ message: 'Status is currently being verified. Please wait a moment.', variant: 'info' });
+    }
+  } finally {
+    isCheckingStatus.value = false;
+  }
+}
+
+async function handleRetryOrSwitchPayment(): Promise<void> {
+  if (recoveryMethod.value === 'mpesa' && !isValidKenyanPhone(recoveryPhone.value)) {
+    pushToast({ message: 'Enter a valid Kenyan phone number (e.g. 07XXXXXXXX)', variant: 'error' });
     return;
   }
 
-  isLocatingCustomer.value = true;
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      isLocatingCustomer.value = false;
-      const { latitude, longitude, accuracy } = pos.coords;
-      customerLat.value = latitude;
-      customerLng.value = longitude;
-      if (!estate.value.trim()) {
-        estate.value = `Current location (±${Math.round(accuracy)}m GPS)`;
-      }
-      handleMapPinUpdate({ lat: latitude, lng: longitude });
-      pushToast({ message: 'Pin set to your device location!', variant: 'success' });
-    },
-    (err) => {
-      isLocatingCustomer.value = false;
-      let msg = 'Could not acquire GPS position. Please tap the map directly.';
-      if (err.code === err.PERMISSION_DENIED) {
-        msg = 'Location permission denied. Please allow location access in your browser.';
-      } else if (err.code === err.TIMEOUT) {
-        msg = 'GPS request timed out. Please tap the map to place your delivery pin.';
-      }
-      pushToast({ message: msg, variant: 'error' });
-    },
-    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-  );
+  if (recoveryMethod.value === 'mpesa_manual' && !recoveryMpesaCode.value.trim()) {
+    pushToast({ message: 'Enter your M-Pesa transaction reference code', variant: 'error' });
+    return;
+  }
+
+  if (recoveryMethod.value === 'paystack') {
+    const email = recoveryEmail.value.trim();
+    if (!email.includes('@') || !email.includes('.')) {
+      pushToast({ message: 'An email address is required for Paystack payments', variant: 'error' });
+      return;
+    }
+  }
+
+  isSubmittingRecovery.value = true;
+  try {
+    const cleanPhone = normalizeKenyanPhone(recoveryPhone.value);
+    const result = await $fetch<{
+      success: boolean;
+      checkoutRequestId?: string;
+      paystackReference?: string;
+      authorizationUrl?: string;
+    }>(`/api/orders/${orderId.value}/retry-payment`, {
+      method: 'POST',
+      body: {
+        paymentMethod: recoveryMethod.value,
+        phone: cleanPhone,
+        customerEmail: recoveryMethod.value === 'paystack' ? recoveryEmail.value.trim() : null,
+        mpesaCode: recoveryMethod.value === 'mpesa_manual' ? recoveryMpesaCode.value.trim().toUpperCase() : null,
+      },
+    });
+
+    if (result.authorizationUrl) {
+      window.location.href = result.authorizationUrl;
+      return;
+    }
+
+    pushToast({ message: 'Payment method updated! Initiating verification...', variant: 'success' });
+    showPaymentRecovery.value = false;
+    activePhone.value = cleanPhone;
+
+    await fetchStatus(cleanPhone);
+    startTimers();
+  } catch (err: any) {
+    pushToast({ message: err.data?.message || err.statusMessage || 'Failed to update payment method', variant: 'error' });
+  } finally {
+    isSubmittingRecovery.value = false;
+  }
+}
+
+async function verifyPaystackReturn(): Promise<void> {
+  const reference = paystackReturnReference.value || orderData.value?.paystackReference;
+  if (!orderId.value || !reference || isVerifyingPaystack.value) return;
+
+  isVerifyingPaystack.value = true;
+  try {
+    await $fetch(`/api/orders/${orderId.value}/verify-paystack`, {
+      method: 'POST',
+      body: { reference },
+    });
+    await fetchStatus();
+    if (orderData.value?.paymentStatus === 'paid') {
+      pushToast({ message: 'Paystack payment confirmed!', variant: 'success' });
+    } else {
+      pushToast({ message: 'Payment is still processing. We will keep checking.', variant: 'info' });
+    }
+  } catch (err: any) {
+    pushToast({
+      message: err.data?.message || err.statusMessage || 'Could not verify Paystack payment yet',
+      variant: 'error',
+    });
+  } finally {
+    isVerifyingPaystack.value = false;
+  }
+}
+
+function resumePaystackCheckout(): void {
+  const url = paystackCheckoutUrl.value;
+  if (url) window.location.href = url;
 }
 
 function handleSearch(queryText: string): void {
@@ -15742,76 +15022,42 @@ function handleCategorySelect(category: string): void {
   router.push({ path: '/', query: { category } });
 }
 
-async function handlePlaceOrder(): Promise<void> {
-  if (!isFormValid.value || isSubmitting.value) return;
-
-  isSubmitting.value = true;
-  formError.value = null;
-
-  try {
-    const cleanPhone = normalizeKenyanPhone(customerPhone.value);
-
-    if (process.client) {
-      sessionStorage.setItem('flemela_last_checkout_phone', cleanPhone);
-      if (customerEmail.value.trim()) {
-        sessionStorage.setItem('flemela_last_checkout_email', customerEmail.value.trim());
-      }
-    }
-
-    const payload = {
-      customerName: customerName.value.trim(),
-      customerPhone: cleanPhone,
-      customerEmail: customerEmail.value.trim() || null,
-      deliveryType: hasPhysicalItems.value ? deliveryType.value : 'delivery',
-      deliveryLocation: fullDeliveryAddress.value,
-      paymentMethod: paymentMethod.value,
-      mpesaCode: paymentMethod.value === 'mpesa_manual' ? mpesaCode.value.trim().toUpperCase() : null,
-      notes: notes.value.trim() || null,
-      customerLat: hasPhysicalItems.value && deliveryType.value === 'delivery' ? customerLat.value : null,
-      customerLng: hasPhysicalItems.value && deliveryType.value === 'delivery' ? customerLng.value : null,
-      locationSource: customerLat.value ? 'gps' : 'manual_text',
-      items: items.value.map((i) => ({
-        product_id: i.productId,
-        format_id: i.formatId,
-        quantity: i.quantity,
-        delivery_method: i.deliveryMethod,
-      })),
-    };
-
-    const response = await $fetch<{
-      success: boolean;
-      orderId: string;
-      checkoutRequestId?: string;
-      paystackReference?: string | null;
-      paystackAuthorizationUrl?: string | null;
-      phone: string;
-    }>('/api/checkout', {
-      method: 'POST',
-      body: payload,
-    });
-
-    clearCart();
-
-    if (response.paystackAuthorizationUrl) {
-      window.location.href = response.paystackAuthorizationUrl;
-      return;
-    }
-
-    await router.push({
-      path: '/checkout/confirm',
-      query: {
-        orderId: response.orderId,
-        checkoutRequestId: response.checkoutRequestId || undefined,
-        phone: response.phone,
-      },
-    });
-  } catch (err: any) {
-    formError.value = err.data?.message || err.statusMessage || 'Checkout failed. Please try again.';
-    pushToast({ message: formError.value || 'Checkout failed', variant: 'error' });
-  } finally {
-    isSubmitting.value = false;
+onMounted(() => {
+  if (!orderId.value) {
+    router.replace('/');
+    return;
   }
+  fetchStatus().then(() => {
+    startTimers();
+    if (paystackReturnReference.value || isPaystackOrder.value) {
+      verifyPaystackReturn();
+    }
+  });
+});
+
+onUnmounted(() => {
+  stopTimers();
+});
+
+function copyConfirmationCode(): void {
+  const code = orderData.value?.deliveryConfirmationCode;
+  if (!code || !navigator.clipboard) return;
+
+  navigator.clipboard.writeText(code);
+  isCodeCopied.value = true;
+  pushToast({ message: 'Delivery code copied to clipboard!', variant: 'success' });
+  setTimeout(() => (isCodeCopied.value = false), 2200);
 }
+
+const whatsappHelpUrl = computed(() => {
+  if (!orderData.value) {
+    return buildWhatsAppLink('Hello Flemela Bookstore Concierge, I need assistance with my book order.');
+  }
+  const orderRef = orderData.value.orderId.slice(0, 8).toUpperCase();
+  const paymentRef = orderData.value.paymentReference ? ` (M-Pesa Ref: ${orderData.value.paymentReference})` : '';
+  const text = `Hello Flemela Bookstore Concierge, I need assistance with Order #${orderRef}${paymentRef}. Customer: ${orderData.value.customerName}.`;
+  return buildWhatsAppLink(text);
+});
 </script>
 
 <template>
@@ -15819,430 +15065,423 @@ async function handlePlaceOrder(): Promise<void> {
 		<PromoTickerStrip :messages="tickerItems" />
 		<StoreNavbar @search="handleSearch" @select-category="handleCategorySelect" />
 
-		<main class="max-w-6xl mx-auto w-full py-4 sm:py-6 px-4 sm:px-6 flex-1 space-y-4">
-			<div class="flex items-center justify-between">
-				<Breadcrumbs :items="breadcrumbItems" />
-				<NuxtLink to="/"
-					class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#141E1A] hover:text-[#E8750D] transition-colors">
-					<ArrowLeft :size="13" /> Back to Catalog
-				</NuxtLink>
-			</div>
+		<main class="max-w-3xl mx-auto w-full py-4 sm:py-6 px-4 sm:px-6 flex-1 space-y-4">
+			<Breadcrumbs :items="breadcrumbItems" />
 
-			<div class="grid lg:grid-cols-12 gap-8 items-start">
-				<!-- Left: Form Steps (7 Cols) -->
-				<div class="lg:col-span-7 space-y-6">
+			<div class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-9 space-y-7">
 
-					<!-- Pure Digital eBook Notice -->
-					<div v-if="hasDigitalItems && !hasPhysicalItems"
-						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-4 flex items-center gap-3.5 text-xs text-[#C25E00] shadow-soft">
-						<div
-							class="w-9 h-9 rounded-full bg-[#FFEDD5] text-[#C25E00] flex items-center justify-center flex-shrink-0">
-							<Download :size="18" />
-						</div>
-						<div>
-							<strong class="font-bold text-[#141E1A] block">Instant Digital Delivery</strong>
-							<span class="text-[#5F6964]">
-								Your eBook download links are unlocked immediately upon payment confirmation.
-							</span>
-						</div>
-					</div>
-
-					<!-- Step 1: Customer Details -->
-					<section aria-labelledby="step-contact-heading"
-						class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-5">
-						<div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
-							<span
-								class="w-6 h-6 rounded-full bg-[#141E1A] text-white text-xs font-mono font-bold flex items-center justify-center shadow-xs">
-								1
-							</span>
-							<h2 id="step-contact-heading"
-								class="font-display text-base sm:text-lg font-bold text-[#141E1A]">
-								Reader &amp; Contact Details
-							</h2>
-						</div>
-
-						<div class="space-y-4">
-							<!-- Full Name -->
-							<div class="space-y-1.5">
-								<label class="text-xs font-semibold text-[#141E1A]">Full Name *</label>
-								<div class="relative flex items-center">
-									<User :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
-									<input v-model="customerName" type="text" placeholder="e.g. Amani Wanjiku"
-										class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400"
-										required />
-								</div>
+				<!-- STATE A: PAYMENT PENDING (STK / DIRECT TILL / PAYSTACK) -->
+				<div v-if="isPaymentPending && !isCashOrder" class="space-y-6">
+					<!-- 0. Paystack Hosted Checkout Pending -->
+					<div v-if="isPaystackOrder"
+						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
+						<div class="flex items-start gap-4">
+							<div
+								class="w-10 h-10 rounded-full bg-[#E8750D] text-white flex items-center justify-center shadow-xs flex-shrink-0">
+								<CreditCard :size="20" />
 							</div>
-
-							<!-- Phone & Email -->
-							<div class="grid sm:grid-cols-2 gap-4">
-								<div class="space-y-1.5">
-									<label class="text-xs font-semibold text-[#141E1A]">M-Pesa Phone Number *</label>
-									<div class="relative flex items-center">
-										<Phone :size="15"
-											class="absolute left-3.5 text-slate-400 pointer-events-none" />
-										<input v-model="customerPhone" type="tel" placeholder="07XXXXXXXX"
-											class="w-full pl-10 pr-20 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 font-mono text-[#141E1A] transition-all placeholder:text-slate-400"
-											required />
-										<span v-if="detectedCarrier"
-											class="absolute right-2.5 text-[9px] font-mono font-extrabold uppercase px-1.5 py-0.5 rounded-md tracking-wider"
-											:class="{
-                        'bg-emerald-100 text-emerald-950': detectedCarrier === 'safaricom',
-                        'bg-red-100 text-red-950': detectedCarrier === 'airtel',
-                        'bg-amber-100 text-amber-950': detectedCarrier === 'telkom',
-                      }">
-											{{ detectedCarrier }}
-										</span>
-									</div>
-								</div>
-
-								<div class="space-y-1.5">
-									<label class="text-xs font-semibold text-[#141E1A]">Email Address (For eBook
-										Delivery)</label>
-									<div class="relative flex items-center">
-										<Mail :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
-										<input v-model="customerEmail" type="email" placeholder="name@email.com"
-											class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400" />
-									</div>
-								</div>
-							</div>
-						</div>
-					</section>
-
-					<!-- Step 2: Physical Delivery with GPS Pin -->
-					<section v-if="hasPhysicalItems" aria-labelledby="step-fulfillment-heading"
-						class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-5">
-						<div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
-							<span
-								class="w-6 h-6 rounded-full bg-[#141E1A] text-white text-xs font-mono font-bold flex items-center justify-center shadow-xs">
-								2
-							</span>
-							<h2 id="step-fulfillment-heading"
-								class="font-display text-base sm:text-lg font-bold text-[#141E1A]">
-								Fulfillment &amp; Delivery Destination
-							</h2>
-						</div>
-
-						<DeliveryTypeStep v-model="deliveryType" />
-
-						<div v-if="deliveryType === 'delivery'" class="space-y-4 pt-2">
-							<div class="space-y-1.5">
-								<label class="text-xs font-semibold text-[#141E1A]">Estate / Neighborhood *</label>
-								<div class="relative flex items-center">
-									<MapPin :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
-									<input v-model="estate" type="text"
-										placeholder="e.g. Parklands, Kilimani, Westlands, South C, Roysambu"
-										class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400"
-										required />
-								</div>
-							</div>
-
-							<!-- Map Pin + Geolocation Button -->
-							<div class="space-y-2">
-								<div class="flex items-center justify-between gap-2 pb-1">
-									<label class="text-[11px] font-semibold text-[#5F6964] flex items-center gap-1.5">
-										<MapPin :size="12" class="text-[#E8750D]" />
-										<span>Drop-off Pin (calculated from {{ HUB_COORDS.name }}):</span>
-									</label>
-
-									<button type="button"
-										class="px-3 py-1.5 rounded-xl bg-[#FFF7ED] hover:bg-[#FFEDD5] border border-[#FFEDD5] text-[#C25E00] text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 flex-shrink-0"
-										:disabled="isLocatingCustomer" @click="handleUseCustomerLocation">
-										<RefreshCw v-if="isLocatingCustomer" :size="12" class="animate-spin" />
-										<Navigation v-else :size="12" class="text-[#E8750D]" />
-										<span>{{ isLocatingCustomer ? 'Locating...' : 'Use My Current Location'
-											}}</span>
-									</button>
-								</div>
-
-								<LeafletPinPicker :lat="customerLat" :lng="customerLng"
-									@update:location="handleMapPinUpdate" />
-							</div>
-
-							<!-- Building & Door Details -->
-							<div class="grid sm:grid-cols-2 gap-4">
-								<div class="space-y-1.5">
-									<label class="text-xs font-semibold text-[#141E1A]">Building / Landmark</label>
-									<div class="relative flex items-center">
-										<Building :size="15"
-											class="absolute left-3.5 text-slate-400 pointer-events-none" />
-										<input v-model="landmark" type="text"
-											placeholder="e.g. Near Aga Khan, Chaka Place"
-											class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] transition-all text-[#141E1A] placeholder:text-slate-400" />
-									</div>
-								</div>
-
-								<div class="space-y-1.5">
-									<label class="text-xs font-semibold text-[#141E1A]">House / Apartment #</label>
-									<div class="relative flex items-center">
-										<Home :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
-										<input v-model="houseNumber" type="text" placeholder="e.g. Flat 3B, 2nd Floor"
-											class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] transition-all text-[#141E1A] placeholder:text-slate-400" />
-									</div>
-								</div>
-							</div>
-						</div>
-
-						<!-- Store Pickup Info -->
-						<div v-else
-							class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-[#5F6964] space-y-1">
-							<span class="font-bold text-[#141E1A] block">Pickup Hub:</span>
-							<p>{{ HUB_COORDS.name }}{{ HUB_COORDS.address ? ` — ${HUB_COORDS.address}` : '' }}</p>
-							<span class="text-[11px] text-emerald-800 font-semibold block pt-1">
-								âœ“ Ready for collection within 2 hours of payment confirmation.
-							</span>
-						</div>
-					</section>
-
-					<!-- Step 3: Payment Channel Selection -->
-					<section aria-labelledby="step-payment-heading"
-						class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-5">
-						<div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
-							<span
-								class="w-6 h-6 rounded-full bg-[#141E1A] text-white text-xs font-mono font-bold flex items-center justify-center shadow-xs">
-								{{ hasPhysicalItems ? '3' : '2' }}
-							</span>
-							<h2 id="step-payment-heading"
-								class="font-display text-base sm:text-lg font-bold text-[#141E1A]">
-								Payment Method
-							</h2>
-						</div>
-
-						<div class="space-y-3.5">
-							<!-- OPTION A: DIRECT MANUAL M-PESA TILL -->
-							<label
-								class="border rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 cursor-pointer transition-all relative overflow-hidden"
-								:class="paymentMethod === 'mpesa_manual'
-                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
-                  : 'border-slate-200 bg-white hover:border-slate-300'">
-								<div class="flex items-start gap-3.5">
-									<input type="radio" value="mpesa_manual" v-model="paymentMethod" class="sr-only" />
-									<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
-										:class="paymentMethod === 'mpesa_manual' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
-										<CheckCircle2 :size="19" />
-									</div>
-									<div class="flex-1 min-w-0">
-										<div class="flex items-center gap-2">
-											<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
-												Pay Directly to Buy Goods Till
-											</strong>
-											<span
-												class="bg-[#E8750D] text-white text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-												Instant
-											</span>
-										</div>
-										<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
-											Deposit to our store till number and paste your Safaricom transaction
-											confirmation code below.
-										</p>
-									</div>
-								</div>
-
-								<div v-if="paymentMethod === 'mpesa_manual'"
-									class="pt-3 border-t border-orange-200/60 space-y-3 pl-0 sm:pl-13">
-									<!-- Till Number Copy Box -->
-									<div
-										class="bg-white rounded-xl p-3.5 border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
-										<div class="space-y-0.5">
-											<span
-												class="text-[10px] uppercase font-mono font-bold text-[#5F6964] tracking-widest block">
-												Lipa Na M-Pesa â€¢ Buy Goods Till
-											</span>
-											<div class="flex items-baseline gap-2">
-												<span class="font-mono text-xl font-bold text-[#141E1A] tracking-wider">
-													{{ STORE_TILL_NUMBER }}
-												</span>
-												<span class="text-xs font-semibold text-[#5F6964]">(The Sunrise
-													Bookstore)</span>
-											</div>
-										</div>
-
-										<button type="button"
-											class="px-3.5 py-2 bg-slate-100 hover:bg-[#E8750D] hover:text-white rounded-xl text-xs font-bold font-sans transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
-											@click="copyTillNumber">
-											<component :is="isTillCopied ? Check : Copy" :size="13"
-												:class="isTillCopied ? 'text-emerald-700' : 'text-[#141E1A]'" />
-											<span>{{ isTillCopied ? 'Copied!' : 'Copy Till' }}</span>
-										</button>
-									</div>
-
-									<!-- Reference Code Input -->
-									<div class="space-y-1.5">
-										<label
-											class="text-xs font-bold text-[#141E1A] flex items-center justify-between">
-											<span>Safaricom Confirmation Code *</span>
-											<span class="text-[10px] text-[#5F6964] font-normal">Found in your M-Pesa
-												SMS</span>
-										</label>
-										<input v-model="mpesaCode" type="text" placeholder="e.g. SH12AB34CD"
-											class="w-full px-3.5 py-3 bg-white border border-slate-200 rounded-xl text-sm font-mono font-bold uppercase tracking-widest outline-none focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400"
-											required />
-									</div>
-								</div>
-							</label>
-							<!-- OPTION B: AUTOMATED DARAJA STK PUSH -->
-							<label
-								class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
-								:class="paymentMethod === 'mpesa'
-                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
-                  : 'border-slate-200 bg-white hover:border-slate-300'">
-								<input type="radio" value="mpesa" v-model="paymentMethod" class="sr-only" />
-								<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
-									:class="paymentMethod === 'mpesa' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
-									<Zap :size="19" />
-								</div>
-								<div>
-									<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
-										Automated M-Pesa STK Push
-									</strong>
-									<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
-										Dispatches an automated PIN prompt to your Safaricom mobile handset.
-									</p>
-								</div>
-							</label>
-
-							<!-- OPTION C: PAYSTACK HOSTED CHECKOUT -->
-						<label v-if="paystackEnabled"
-							class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
-							:class="paymentMethod === 'paystack'
-                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
-                  : 'border-slate-200 bg-white hover:border-slate-300'">
-							<input type="radio" value="paystack" v-model="paymentMethod" class="sr-only" />
-							<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
-								:class="paymentMethod === 'paystack' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
-								<CreditCard :size="19" />
-							</div>
-							<div>
-								<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
-									Pay with Paystack
-								</strong>
-								<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
-									You will be redirected to Paystack's secure checkout to complete payment. Your email is required.
+							<div class="space-y-1 flex-1">
+								<span
+									class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#C25E00] block">
+									Paystack Checkout • Awaiting Payment
+								</span>
+								<h2 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">
+									Complete Your Payment Securely
+								</h2>
+								<p class="text-xs sm:text-sm text-[#5F6964] leading-relaxed">
+									Use the secure Paystack checkout link below to pay
+									<strong class="text-[#141E1A] font-mono">{{ orderData ?
+										formatCurrency(orderData.total) : 'your order' }}</strong>. You will return here
+									automatically after payment.
 								</p>
 							</div>
+						</div>
+
+						<div
+							class="pt-3 border-t border-orange-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+							<div class="flex items-center gap-2 font-medium text-[#5F6964]">
+								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
+								<span>Listening for Paystack confirmation...</span>
+							</div>
+
+							<div class="flex items-center gap-2">
+								<button v-if="paystackCheckoutUrl" type="button"
+									class="px-3 py-1.5 bg-[#E8750D] hover:bg-[#C25E00] text-white rounded-lg font-bold transition-colors cursor-pointer text-xs"
+									@click="resumePaystackCheckout">
+									Resume Paystack Checkout
+								</button>
+
+								<button type="button"
+									class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg font-semibold text-[#141E1A] transition-colors cursor-pointer text-xs"
+									@click="showPaymentRecovery = !showPaymentRecovery">
+									Change Payment Method
+								</button>
+
+								<button type="button"
+									class="px-3.5 py-1.5 bg-[#141E1A] hover:bg-black text-white rounded-lg font-bold flex items-center gap-1.5 shadow-subtle cursor-pointer transition-all disabled:opacity-50 text-xs"
+									:disabled="isVerifyingPaystack || isCheckingStatus" @click="handleManualCheckStatus">
+									<RefreshCw :size="12" :class="{ 'animate-spin': isCheckingStatus || isVerifyingPaystack }" />
+									<span>Check Status</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- 1. Automated STK Push Pending Radar -->
+					<div v-if="isAutomatedSTK"
+						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
+						<div class="flex items-start gap-4">
+							<div class="relative w-11 h-11 flex items-center justify-center flex-shrink-0 mt-0.5">
+								<span class="absolute w-full h-full rounded-full bg-[#E8750D]/20 animate-ping" />
+								<div
+									class="w-10 h-10 rounded-full bg-[#E8750D] text-white flex items-center justify-center shadow-xs">
+									<Zap :size="20" />
+								</div>
+							</div>
+
+							<div class="space-y-1.5 flex-1">
+								<div class="flex items-center justify-between">
+									<span
+										class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#C25E00]">
+										Safaricom STK Prompt Sent
+									</span>
+									<span
+										class="text-xs font-mono font-bold text-[#141E1A] bg-white px-2 py-0.5 rounded border border-slate-200">
+										{{ stkCountdown }}s
+									</span>
+								</div>
+								<h2 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">
+									Please Check Your Mobile Screen
+								</h2>
+								<p class="text-xs sm:text-sm text-[#5F6964] leading-relaxed">
+									Enter your <strong>M-Pesa PIN</strong> to authorize payment of
+									<strong class="text-[#141E1A] font-mono">{{ orderData ?
+										formatCurrency(orderData.total) : 'your order' }}</strong>.
+								</p>
+							</div>
+						</div>
+
+						<!-- Recovery & Status Bar -->
+						<div
+							class="pt-3 border-t border-orange-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+							<div class="flex items-center gap-2 font-medium text-[#5F6964]">
+								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
+								<span>Listening for Safaricom confirmation...</span>
+							</div>
+
+							<div class="flex items-center gap-2">
+								<button type="button"
+									class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg font-semibold text-[#141E1A] transition-colors cursor-pointer text-xs"
+									@click="showPaymentRecovery = !showPaymentRecovery">
+									Change Payment Method
+								</button>
+
+								<button type="button"
+									class="px-3.5 py-1.5 bg-[#141E1A] hover:bg-black text-white rounded-lg font-bold flex items-center gap-1.5 shadow-subtle cursor-pointer transition-all disabled:opacity-50 text-xs"
+									:disabled="isCheckingStatus" @click="handleManualCheckStatus">
+									<RefreshCw :size="12" :class="{ 'animate-spin': isCheckingStatus }" />
+									<span>Check Status</span>
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<!-- 2. Direct Till Transfer (Manual Reference Submitted) -->
+					<div v-else-if="isDirectMpesa"
+						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
+						<div class="flex items-start gap-4">
+							<div
+								class="w-10 h-10 rounded-full bg-[#E8750D] text-white flex items-center justify-center shadow-xs flex-shrink-0">
+								<Clock :size="20" />
+							</div>
+							<div class="space-y-1 flex-1">
+								<span
+									class="text-[10px] font-mono uppercase font-bold tracking-wider text-[#C25E00] block">
+									Reference Received • Under Verification
+								</span>
+								<h2 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">
+									Verifying Your M-Pesa Deposit
+								</h2>
+								<p class="text-xs sm:text-sm text-[#5F6964] leading-relaxed">
+									Thank you, <strong>{{ orderData?.customerName }}</strong>. Our team is validating
+									your reference code against our till records.
+								</p>
+							</div>
+						</div>
+
+						<div
+							class="bg-white rounded-xl p-4 border border-slate-200 text-xs text-[#141E1A] space-y-2 shadow-2xs">
+							<div class="flex justify-between items-center text-[#5F6964]">
+								<span>Submitted Code:</span>
+								<span
+									class="font-mono font-bold text-[#141E1A] text-sm tracking-wider uppercase bg-slate-100 px-2.5 py-1 rounded border border-slate-200">
+									{{ orderData?.paymentReference || 'SUBMITTED' }}
+								</span>
+							</div>
+							<div class="flex justify-between items-center text-[#5F6964]">
+								<span>Total Amount:</span>
+								<span class="font-mono font-bold text-[#141E1A] tabular-figure">
+									{{ orderData ? formatCurrency(orderData.total) : '' }}
+								</span>
+							</div>
+						</div>
+
+						<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+							<span class="text-[11px] text-[#5F6964] flex items-center gap-1.5 font-medium">
+								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
+								<span>eBook downloads unlock automatically upon verification.</span>
+							</span>
+
+							<div class="flex items-center gap-2">
+								<a :href="whatsappHelpUrl" target="_blank" rel="noopener noreferrer"
+									class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs">
+									<MessageCircle :size="13" class="text-emerald-700" />
+									<span>Verify on WhatsApp</span>
+								</a>
+
+								<button type="button"
+									class="px-3.5 py-1.5 bg-[#141E1A] hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 shadow-subtle cursor-pointer transition-all disabled:opacity-50"
+									:disabled="isCheckingStatus" @click="handleManualCheckStatus">
+									<RefreshCw :size="12" :class="{ 'animate-spin': isCheckingStatus }" />
+									<span>Check Status</span>
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- STATE B: PAYMENT REJECTED / FAILED -->
+				<div v-else-if="isPaymentFailed"
+					class="bg-red-50 border border-red-200 rounded-2xl p-6 sm:p-7 space-y-4 shadow-soft">
+					<div class="flex items-start gap-4">
+						<AlertTriangle :size="26" class="text-red-600 flex-shrink-0 mt-0.5" />
+						<div class="space-y-1 flex-1">
+							<span class="text-[10px] font-mono uppercase font-bold tracking-wider text-red-700 block">
+								Payment Not Completed
+							</span>
+							<h2 class="font-display font-bold text-base sm:text-lg text-red-950">
+								Payment Request Was Cancelled or Timed Out
+							</h2>
+							<p class="text-xs sm:text-sm text-red-800 leading-relaxed">
+								The prompt was not approved. You can switch to another payment method or re-attempt
+								below without re-entering your order.
+							</p>
+						</div>
+					</div>
+
+					<div class="pt-2">
+						<button type="button"
+							class="px-4 py-2 bg-red-700 hover:bg-red-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-xs"
+							@click="showPaymentRecovery = true">
+							Retry / Select Payment Method
+						</button>
+					</div>
+				</div>
+
+				<!-- RECOVERY DRAWER: In-Place Payment Switcher -->
+				<div v-if="showPaymentRecovery"
+					class="p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-4 shadow-soft animate-in fade-in">
+					<div class="flex items-center justify-between border-b border-slate-200 pb-2">
+						<h3 class="font-display font-bold text-xs sm:text-sm text-[#141E1A]">
+							Select Alternate Payment Method
+						</h3>
+						<button type="button" class="text-xs text-[#5F6964] underline cursor-pointer"
+							@click="showPaymentRecovery = false">
+							Close
+						</button>
+					</div>
+
+					<div class="space-y-2.5 text-xs">
+						<label class="flex items-center gap-2 cursor-pointer font-semibold">
+							<input type="radio" value="mpesa" v-model="recoveryMethod" />
+							<span>Retry Automated M-Pesa STK Push</span>
 						</label>
 
-						<!-- OPTION D: PAY ON DELIVERY (HARDCOPY ONLY) -->
-							<label v-if="hasPhysicalItems"
-								class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
-								:class="paymentMethod === 'mpesa_cash'
-                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
-                  : 'border-slate-200 bg-white hover:border-slate-300'">
-								<input type="radio" value="mpesa_cash" v-model="paymentMethod" class="sr-only" />
-								<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
-									:class="paymentMethod === 'mpesa_cash' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
-									<CreditCard :size="19" />
-								</div>
-								<div>
-									<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
-										{{ payOnDeliveryLabel }}
-									</strong>
-									<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
-										Settle via M-Pesa or cash upon physical collection of your print copies.
-									</p>
-								</div>
-							</label>
+						<div v-if="recoveryMethod === 'mpesa'" class="pl-6 space-y-1">
+							<input v-model="recoveryPhone" type="tel" placeholder="07XXXXXXXX or 01XXXXXXXX"
+								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono w-full max-w-xs outline-none" />
 						</div>
 
-						<!-- Notes -->
-						<div class="space-y-1.5 pt-2">
-							<label class="text-xs font-semibold text-[#141E1A]">Delivery Instructions (Optional)</label>
-							<div class="relative flex items-start">
-								<FileText :size="15"
-									class="absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
-								<textarea v-model="notes" rows="2"
-									placeholder="e.g. Leave with building security, call upon gate arrival..."
-									class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] transition-all text-[#141E1A] placeholder:text-slate-400 resize-none" />
-							</div>
+						<label v-if="storeMetadata?.mpesa_manual_enabled" class="flex items-center gap-2 cursor-pointer font-semibold">
+							<input type="radio" value="mpesa_manual" v-model="recoveryMethod" />
+							<span>Pay Directly to Till ({{ storeMetadata?.mpesa_manual_number }})</span>
+						</label>
+
+						<div v-if="recoveryMethod === 'mpesa_manual'" class="pl-6 space-y-1">
+							<input v-model="recoveryMpesaCode" type="text"
+								placeholder="Paste new M-Pesa reference (e.g. SH12AB34CD)"
+								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono uppercase tracking-wider w-full max-w-xs outline-none" />
 						</div>
-					</section>
+
+						<label v-if="storeMetadata?.paystack_enabled" class="flex items-center gap-2 cursor-pointer font-semibold">
+							<input type="radio" value="paystack" v-model="recoveryMethod" />
+							<span>Pay with Paystack (secure hosted checkout)</span>
+						</label>
+
+						<div v-if="recoveryMethod === 'paystack'" class="pl-6 space-y-1">
+							<input v-model="recoveryEmail" type="email" placeholder="Email for Paystack receipt"
+								class="px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs w-full max-w-xs outline-none" />
+						</div>
+					</div>
+
+					<div class="pt-2 flex justify-end gap-2">
+						<button type="button"
+							class="px-4 py-2 bg-[#141E1A] text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors cursor-pointer disabled:opacity-50"
+							:disabled="isSubmittingRecovery" @click="handleRetryOrSwitchPayment">
+							{{ isSubmittingRecovery ? 'Submitting...' : 'Submit & Proceed' }}
+						</button>
+					</div>
 				</div>
 
-				<!-- Right: Order Summary Sidebar (5 Cols) -->
-				<div
-					class="lg:col-span-5 bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-6 sticky top-24">
-					<div class="pb-3.5 border-b border-slate-100 flex justify-between items-center">
-						<h3 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">Order Summary</h3>
-						<span class="text-xs font-semibold font-mono text-[#5F6964]">{{ totalItems }} edition(s)</span>
+				<!-- STATE C: PAYMENT ACCEPTED (CONFIRMATION) -->
+				<div v-if="isPaymentPaid || isCashOrder || orderData?.status === 'confirmed' || orderData?.status === 'delivered'"
+					class="space-y-6">
+					<!-- 1. Verified Payment Badge -->
+					<div v-if="isPaymentPaid && !isCashOrder"
+						class="text-center space-y-2 pb-5 border-b border-slate-100">
+						<div
+							class="w-13 h-13 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto shadow-sm">
+							<CheckCircle2 :size="28" class="text-emerald-700" />
+						</div>
+						<span
+							class="text-[10px] font-mono font-bold uppercase tracking-widest text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+							Payment Verified &amp; Approved
+						</span>
+						<h1 class="font-display text-2xl sm:text-3xl font-extrabold text-[#141E1A]">
+							Your Books Are Ready!
+						</h1>
+						<p class="text-xs sm:text-sm text-[#5F6964] max-w-md mx-auto">
+							Thank you, <strong>{{ orderData?.customerName }}</strong>. Your reading purchase has been
+							approved.
+						</p>
 					</div>
 
-					<!-- Items Breakdown -->
-					<div class="space-y-3.5 max-h-72 overflow-y-auto divide-y divide-slate-100 pr-1">
-						<div v-for="item in items" :key="`${item.productId}-${item.formatId}`"
-							class="pt-3 first:pt-0 flex gap-3.5 items-center">
-							<div
-								class="w-12 h-16 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-2xs">
-								<img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title"
-									class="w-full h-full object-cover" />
-								<ShoppingBag v-else :size="18" class="text-slate-400 opacity-40" />
-							</div>
-							<div class="flex-1 min-w-0 space-y-0.5">
-								<h4 class="text-xs sm:text-sm font-bold text-[#141E1A] truncate">{{ item.title }}</h4>
-								<div class="flex items-center gap-2 text-[10px] text-[#5F6964]">
-									<span
-										class="font-mono font-bold uppercase text-[#C25E00] bg-[#FFF7ED] px-1.5 py-0.2 rounded">
-										{{ item.format === 'hardcopy' ? 'Hardcopy' : `eBook
-										(${item.format.toUpperCase()})` }}
-									</span>
-									<span>â€¢ Qty: {{ item.quantity }}</span>
-								</div>
-							</div>
-							<span class="text-xs sm:text-sm font-bold text-[#141E1A] font-mono tabular-figure">
-								{{ formatCurrency(item.price * item.quantity) }}
+					<!-- 2. Automatic Email Confirmation Dispatch Notice -->
+					<div v-if="hasDigitalDownloads && isPaymentPaid"
+						class="p-4 bg-emerald-50/80 border border-emerald-300 rounded-2xl flex items-center gap-3.5 text-xs text-emerald-950 shadow-2xs">
+						<div
+							class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+							<MailCheck :size="18" />
+						</div>
+						<div>
+							<strong class="font-semibold text-emerald-900 block">Permanent Backup Dispatched via
+								Email</strong>
+							<span class="text-emerald-950/80">
+								A permanent receipt with direct eBook recovery links has been sent to <strong>{{
+									customerEmailDisplay }}</strong>.
 							</span>
 						</div>
 					</div>
-
-					<!-- Totals -->
-					<div class="space-y-2.5 border-t border-slate-100 pt-4 text-xs">
-						<div class="flex justify-between text-[#5F6964] font-medium">
-							<span>Books Subtotal</span>
-							<span class="font-semibold text-[#141E1A] font-mono tabular-figure">{{
-								formatCurrency(subtotal) }}</span>
-						</div>
-
-						<div class="flex justify-between text-[#5F6964] font-medium">
-							<span>Delivery Fee (from Diamond Mall)</span>
-							<span v-if="!hasPhysicalItems || deliveryType === 'pickup'"
-								class="text-emerald-800 font-bold font-mono">
-								FREE
-							</span>
-							<span v-else-if="deliveryFeeStatus === 'known'"
-								class="font-semibold text-[#141E1A] font-mono tabular-figure">
-								{{ formatCurrency(deliveryFee) }}
-							</span>
-							<span v-else class="text-[#5F6964] italic">To be confirmed</span>
-						</div>
-
-						<div class="flex justify-between items-baseline pt-3 border-t border-slate-100 text-base">
-							<span class="font-bold text-[#141E1A]">Total Bill</span>
+					<!-- 3. Digital Downloads Vault -->
+					<div v-if="hasDigitalDownloads" class="space-y-3.5">
+						<div class="flex items-center justify-between">
+							<h3
+								class="font-display font-bold text-sm text-[#141E1A] uppercase tracking-wider flex items-center gap-2">
+								<Download :size="16" class="text-emerald-700" /> Your Digital Editions (Direct Download)
+							</h3>
 							<span
-								class="font-display font-extrabold text-xl sm:text-2xl text-[#141E1A] font-mono tabular-figure">
-								{{ formatCurrency(totalToPay) }}
+								class="text-[10px] text-emerald-800 font-mono font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+								Access Valid: 90 Days
+							</span>
+						</div>
+
+						<div class="grid sm:grid-cols-2 gap-3.5">
+							<div v-for="dl in orderData!.downloads" :key="dl.token"
+								class="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3.5 flex flex-col justify-between shadow-soft hover:shadow-card transition-shadow">
+								<div class="space-y-1">
+									<span
+										class="text-[9px] font-mono font-extrabold uppercase px-2 py-0.5 rounded-md bg-[#141E1A] text-white">
+										{{ formatDownloadLabel(dl) }}
+									</span>
+									<h4 class="text-xs sm:text-sm font-bold text-[#141E1A] mt-1 line-clamp-1">{{
+										dl.bookTitle }}</h4>
+									<p class="text-[11px] text-[#5F6964]">Downloads remaining: {{ dl.maxDownloads -
+										dl.downloadCount }}</p>
+								</div>
+
+								<a :href="`/api/books/download/${dl.token}?redirect=true`" target="_blank"
+									class="bg-[#141E1A] hover:bg-black text-white text-xs font-bold uppercase tracking-wider py-2.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-subtle cursor-pointer active:scale-[0.98]">
+									<Download :size="14" class="text-gold-300" />
+									<span>Download {{ formatDownloadLabel(dl) }}</span>
+								</a>
+							</div>
+						</div>
+					</div>
+
+					<!-- 4. Physical Delivery Handover Code -->
+					<div v-if="orderData?.deliveryConfirmationCode && orderData?.deliveryType === 'delivery'"
+						class="p-5 sm:p-6 bg-slate-50 border-2 border-dashed border-[#E8750D]/40 rounded-2xl text-center space-y-2 shadow-soft">
+						<span
+							class="text-xs font-bold uppercase text-[#141E1A] flex items-center justify-center gap-1.5 tracking-wider font-mono">
+							<KeyRound :size="15" class="text-[#E8750D]" /> Courier Delivery Handover Code
+						</span>
+						<div class="flex items-center justify-center gap-3">
+							<span
+								class="font-mono text-2xl sm:text-3xl font-extrabold text-[#141E1A] tracking-widest bg-white px-6 py-1.5 rounded-xl border border-slate-200 shadow-xs">
+								{{ formattedConfirmationCode }}
+							</span>
+							<button type="button"
+								class="p-2.5 bg-white rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer shadow-xs"
+								title="Copy verification code" @click="copyConfirmationCode">
+								<component :is="isCodeCopied ? Check : Copy" :size="16"
+									:class="isCodeCopied ? 'text-emerald-700' : 'text-[#141E1A]'" />
+							</button>
+						</div>
+						<p class="text-[11px] text-[#5F6964] max-w-sm mx-auto">
+							Read this 4-digit code to your dispatch rider upon delivery to confirm safe handover.
+						</p>
+					</div>
+
+					<!-- 5. Order Summary -->
+					<div class="border-t border-slate-100 pt-4 space-y-2.5 text-xs">
+						<div class="flex justify-between items-center text-[#5F6964]">
+							<span>Order Reference</span>
+							<span class="font-mono font-bold text-[#141E1A]">{{ orderReferenceDisplay }}</span>
+						</div>
+						<div class="flex justify-between items-center text-[#5F6964]">
+							<span>Payment Mode</span>
+							<span class="font-mono font-bold text-[#141E1A] uppercase">
+								{{ paymentMethodLabel }}
+							</span>
+						</div>
+						<div v-if="orderData?.paymentReference"
+							class="flex justify-between items-center text-[#5F6964]">
+							<span>M-Pesa Reference</span>
+							<span
+								class="font-mono font-bold text-[#141E1A] uppercase bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+								{{ orderData.paymentReference }}
+							</span>
+						</div>
+						<div class="flex justify-between items-center text-[#5F6964]">
+							<span>Fulfillment Location</span>
+							<span class="font-medium text-[#141E1A] truncate max-w-xs">{{ orderData?.deliveryLocation
+								}}</span>
+						</div>
+						<div
+							class="flex justify-between items-baseline pt-2.5 border-t border-slate-100 text-sm font-bold text-[#141E1A]">
+							<span>Total Amount</span>
+							<span
+								class="font-display font-extrabold text-[#141E1A] font-mono tabular-figure text-base sm:text-lg">
+								{{ orderData ? formatCurrency(orderData.total) : '' }}
 							</span>
 						</div>
 					</div>
 
-					<!-- Error Alert -->
-					<div v-if="formError"
-						class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2.5">
-						<AlertCircle :size="16" class="flex-shrink-0 mt-0.5" />
-						<span>{{ formError }}</span>
-					</div>
+					<!-- Actions -->
+					<div class="pt-2 flex flex-wrap gap-3.5">
+						<a :href="whatsappHelpUrl" target="_blank" rel="noopener noreferrer"
+							class="flex-1 min-w-[200px] border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 text-xs font-bold uppercase py-3.5 px-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer">
+							<MessageCircle :size="15" class="text-emerald-700" /> WhatsApp Concierge Desk
+						</a>
 
-					<!-- Checkout Action -->
-					<button type="button"
-						class="w-full bg-gradient-to-b from-[#F07514] via-[#E86C0E] to-[#D85F06] hover:from-[#E86C0E] hover:to-[#C85202] text-white font-sans font-bold text-xs uppercase tracking-wider py-4 px-6 rounded-xl shadow-medium hover:shadow-high transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
-						:disabled="!isFormValid || isSubmitting" @click="handlePlaceOrder">
-						<span v-if="isSubmitting"
-							class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
-						<span v-else>{{ submitButtonLabel }}</span>
-					</button>
-
-					<div class="flex items-center justify-center gap-2 text-[11px] text-[#5F6964] pt-1">
-						<ShieldCheck :size="14" class="text-emerald-700 flex-shrink-0" />
-						<span>Instant Digital Fulfillment &amp; Verified Delivery</span>
+						<NuxtLink to="/"
+							class="flex-1 min-w-[200px] bg-[#141E1A] hover:bg-black text-white text-xs font-bold uppercase py-3.5 px-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-medium cursor-pointer">
+							<ShoppingBag :size="15" class="text-gold-300" /> Return to Bookstore
+							<ArrowRight :size="14" />
+						</NuxtLink>
 					</div>
 				</div>
+
 			</div>
 		</main>
 
@@ -17425,6 +16664,771 @@ onMounted(() => {
 </template>
 </file>
 
+<file path="pages/checkout/index.vue">
+<!-- pages/checkout/index.vue -->
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue';
+import {
+  ArrowLeft,
+  ShoppingBag,
+  Download,
+  User,
+  Phone,
+  Mail,
+  FileText,
+  Zap,
+  CreditCard,
+  ShieldCheck,
+  AlertCircle,
+  MapPin,
+  Building,
+  Home,
+  CheckCircle2,
+  Copy,
+  Check,
+  Navigation,
+  RefreshCw,
+} from 'lucide-vue-next';
+import PromoTickerStrip from '~/components/storefront/PromoTickerStrip.vue';
+import StoreNavbar from '~/components/storefront/StoreNavbar.vue';
+import Breadcrumbs from '~/components/storefront/Breadcrumbs.vue';
+import DeliveryTypeStep, { type DeliveryType } from '~/components/storefront/DeliveryTypeStep.vue';
+import LeafletPinPicker from '~/components/storefront/LeafletPinPicker.vue';
+import ToastContainer from '~/components/ui/ToastContainer.vue';
+import { useCart } from '~/composables/useCart';
+import { useToast } from '~/composables/useToast';
+import { normalizeKenyanPhone, isValidKenyanPhone, detectKenyanCarrier } from '~/utils/phone';
+
+const router = useRouter();
+const { items, totalItems, subtotal, hasPhysicalItems, hasDigitalItems, clearCart } = useCart();
+const { push: pushToast } = useToast();
+
+const { data: storeMetadata } = await useFetch<any>('/api/stores/current');
+const tickerItems = computed(() => storeMetadata.value?.promo_ticker || []);
+
+// Live hub + delivery fee config (falls back to Diamond Mall defaults server-side)
+const { data: hubConfig } = await useFetch<{
+  name: string;
+  lat: number;
+  lng: number;
+  address_text: string | null;
+  base_distance_km: number;
+  base_delivery_fee: number;
+  fee_per_km: number;
+  max_delivery_radius_km: number;
+}>('/api/location');
+
+const breadcrumbItems = [
+  { label: 'Home', to: '/' },
+  { label: 'Reading Cart', to: '/#catalog-results' },
+  { label: 'Secure Checkout' },
+];
+
+onMounted(() => {
+  if (items.value.length === 0) {
+    router.replace('/');
+  }
+});
+
+// Customer & Order Form State
+const customerName = ref('');
+const customerPhone = ref('');
+const customerEmail = ref('');
+const deliveryType = ref<DeliveryType>('delivery');
+const estate = ref('');
+const landmark = ref('');
+const houseNumber = ref('');
+const notes = ref('');
+const mpesaCode = ref('');
+const paymentMethod = ref<'mpesa_manual' | 'mpesa' | 'mpesa_cash' | 'paystack'>('mpesa');
+const paystackEnabled = computed(() => Boolean(storeMetadata.value?.paystack_enabled));
+
+// Store Till Number (comes from the store settings, never hardcoded)
+const STORE_TILL_NUMBER = computed(() => storeMetadata.value?.mpesa_manual_number || '');
+const STORE_TILL_NAME = computed(() => storeMetadata.value?.mpesa_manual_account_name || '');
+const manualMpesaEnabled = computed(() => Boolean(storeMetadata.value?.mpesa_manual_enabled && STORE_TILL_NUMBER.value));
+const isTillCopied = ref(false);
+
+function copyTillNumber(): void {
+  if (!navigator.clipboard || !STORE_TILL_NUMBER.value) return;
+  navigator.clipboard.writeText(STORE_TILL_NUMBER.value);
+  isTillCopied.value = true;
+  pushToast({ message: `Till number ${STORE_TILL_NUMBER.value} copied!`, variant: 'success' });
+  setTimeout(() => (isTillCopied.value = false), 2200);
+}
+
+// Live Hub Config with safe fallbacks (fetch may resolve to null on hard outage)
+const HUB_COORDS = computed(() => {
+  const h = hubConfig.value;
+  return {
+    lat: Number(h?.lat ?? -1.2612),
+    lng: Number(h?.lng ?? 36.8167),
+    baseKm: Number(h?.base_distance_km ?? 2.0),
+    baseFee: Number(h?.base_delivery_fee ?? 100),
+    feePerKm: Number(h?.fee_per_km ?? 25),
+    maxRadiusKm: Number(h?.max_delivery_radius_km ?? 15),
+    name: h?.name ?? 'Diamond Mall Hub',
+    address: h?.address_text ?? 'Diamond Mall / Diamond Plaza, 4th Parklands Ave, Nairobi',
+  };
+});
+
+// Customer GPS Pin State
+const customerLat = ref<number | null>(null);
+const customerLng = ref<number | null>(null);
+const deliveryFee = ref<number>(100);
+const deliveryFeeStatus = ref<'known' | 'needs_merchant_confirmation'>('known');
+const isLocatingCustomer = ref(false);
+
+const isSubmitting = ref(false);
+const formError = ref<string | null>(null);
+
+const detectedCarrier = computed(() => detectKenyanCarrier(customerPhone.value));
+
+function formatCurrency(val: number): string {
+  return `KSh ${val.toLocaleString('en-KE')}`;
+}
+
+function computeHaversineDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 10) / 10;
+}
+
+const fullDeliveryAddress = computed(() => {
+  if (!hasPhysicalItems.value) return 'Instant digital delivery (eBook)';
+  if (deliveryType.value === 'pickup') return `Store pickup — ${HUB_COORDS.value.name}`;
+
+  const parts = [
+    estate.value.trim(),
+    landmark.value.trim() ? `Near ${landmark.value.trim()}` : '',
+    houseNumber.value.trim() ? `House/Door: ${houseNumber.value.trim()}` : '',
+  ].filter(Boolean);
+
+  return parts.join(' • ') || 'Nairobi delivery';
+});
+
+const isFormValid = computed(() => {
+  const hasName = customerName.value.trim().length > 0;
+  const hasValidPhone = isValidKenyanPhone(customerPhone.value);
+  const email = customerEmail.value.trim();
+  const hasValidEmail = email.length > 3 && email.includes('@') && email.includes('.');
+
+  if (!hasName || !hasValidPhone) return false;
+
+  if (paymentMethod.value === 'mpesa_manual' && !mpesaCode.value.trim()) {
+    return false;
+  }
+
+  if (paymentMethod.value === 'paystack' && !hasValidEmail) {
+    return false;
+  }
+
+  if (hasPhysicalItems.value && deliveryType.value === 'delivery') {
+    return estate.value.trim().length > 0;
+  }
+
+  return true;
+});
+
+const totalToPay = computed(() => {
+  if (!hasPhysicalItems.value || deliveryType.value === 'pickup') {
+    return subtotal.value;
+  }
+  const feeToAdd = deliveryFeeStatus.value === 'known' ? deliveryFee.value : 0;
+  return Math.round((subtotal.value + feeToAdd) * 100) / 100;
+});
+
+const payOnDeliveryLabel = computed(() => {
+  return deliveryType.value === 'delivery'
+    ? 'Pay on delivery / courier handover'
+    : 'Pay at store pickup';
+});
+
+const submitButtonLabel = computed(() => {
+  if (paymentMethod.value === 'mpesa_manual') {
+    return `Complete order • ${formatCurrency(totalToPay.value)}`;
+  }
+  if (paymentMethod.value === 'mpesa') {
+    return `Pay ${formatCurrency(totalToPay.value)} via M-Pesa`;
+  }
+  if (paymentMethod.value === 'paystack') {
+    return `Pay ${formatCurrency(totalToPay.value)} via Paystack`;
+  }
+  return `Confirm order • ${formatCurrency(totalToPay.value)}`;
+});
+
+function handleMapPinUpdate(coords: { lat: number; lng: number }): void {
+  customerLat.value = coords.lat;
+  customerLng.value = coords.lng;
+  if (!estate.value) estate.value = 'Pinned map location';
+
+  const hub = HUB_COORDS.value;
+  const distance = computeHaversineDistanceKm(hub.lat, hub.lng, coords.lat, coords.lng);
+  if (distance > hub.maxRadiusKm) {
+    deliveryFeeStatus.value = 'needs_merchant_confirmation';
+    deliveryFee.value = 0;
+  } else {
+    deliveryFeeStatus.value = 'known';
+    const billableKm = Math.max(0, distance - hub.baseKm);
+    deliveryFee.value = Math.round(hub.baseFee + billableKm * hub.feePerKm);
+  }
+}
+
+function handleUseCustomerLocation(): void {
+  if (!process.client || !navigator.geolocation) {
+    pushToast({ message: 'Geolocation is not supported by your browser.', variant: 'error' });
+    return;
+  }
+
+  isLocatingCustomer.value = true;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      isLocatingCustomer.value = false;
+      const { latitude, longitude, accuracy } = pos.coords;
+      customerLat.value = latitude;
+      customerLng.value = longitude;
+      if (!estate.value.trim()) {
+        estate.value = `Current location (±${Math.round(accuracy)}m GPS)`;
+      }
+      handleMapPinUpdate({ lat: latitude, lng: longitude });
+      pushToast({ message: 'Pin set to your device location!', variant: 'success' });
+    },
+    (err) => {
+      isLocatingCustomer.value = false;
+      let msg = 'Could not acquire GPS position. Please tap the map directly.';
+      if (err.code === err.PERMISSION_DENIED) {
+        msg = 'Location permission denied. Please allow location access in your browser.';
+      } else if (err.code === err.TIMEOUT) {
+        msg = 'GPS request timed out. Please tap the map to place your delivery pin.';
+      }
+      pushToast({ message: msg, variant: 'error' });
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+function handleSearch(queryText: string): void {
+  router.push({ path: '/', query: { q: queryText } });
+}
+
+function handleCategorySelect(category: string): void {
+  router.push({ path: '/', query: { category } });
+}
+
+async function handlePlaceOrder(): Promise<void> {
+  if (!isFormValid.value || isSubmitting.value) return;
+
+  isSubmitting.value = true;
+  formError.value = null;
+
+  try {
+    const cleanPhone = normalizeKenyanPhone(customerPhone.value);
+
+    if (process.client) {
+      sessionStorage.setItem('flemela_last_checkout_phone', cleanPhone);
+      if (customerEmail.value.trim()) {
+        sessionStorage.setItem('flemela_last_checkout_email', customerEmail.value.trim());
+      }
+    }
+
+    const payload = {
+      customerName: customerName.value.trim(),
+      customerPhone: cleanPhone,
+      customerEmail: customerEmail.value.trim() || null,
+      deliveryType: hasPhysicalItems.value ? deliveryType.value : 'delivery',
+      deliveryLocation: fullDeliveryAddress.value,
+      paymentMethod: paymentMethod.value,
+      mpesaCode: paymentMethod.value === 'mpesa_manual' ? mpesaCode.value.trim().toUpperCase() : null,
+      notes: notes.value.trim() || null,
+      customerLat: hasPhysicalItems.value && deliveryType.value === 'delivery' ? customerLat.value : null,
+      customerLng: hasPhysicalItems.value && deliveryType.value === 'delivery' ? customerLng.value : null,
+      locationSource: customerLat.value ? 'gps' : 'manual_text',
+      items: items.value.map((i) => ({
+        product_id: i.productId,
+        format_id: i.formatId,
+        quantity: i.quantity,
+        delivery_method: i.deliveryMethod,
+      })),
+    };
+
+    const response = await $fetch<{
+      success: boolean;
+      orderId: string;
+      checkoutRequestId?: string;
+      paystackReference?: string | null;
+      paystackAuthorizationUrl?: string | null;
+      phone: string;
+    }>('/api/checkout', {
+      method: 'POST',
+      body: payload,
+    });
+
+    clearCart();
+
+    if (response.paystackAuthorizationUrl) {
+      window.location.href = response.paystackAuthorizationUrl;
+      return;
+    }
+
+    await router.push({
+      path: '/checkout/confirm',
+      query: {
+        orderId: response.orderId,
+        checkoutRequestId: response.checkoutRequestId || undefined,
+        phone: response.phone,
+      },
+    });
+  } catch (err: any) {
+    formError.value = err.data?.message || err.statusMessage || 'Checkout failed. Please try again.';
+    pushToast({ message: formError.value || 'Checkout failed', variant: 'error' });
+  } finally {
+    isSubmitting.value = false;
+  }
+}
+</script>
+
+<template>
+	<div class="min-h-screen flex flex-col bg-paper-canvas text-[#141E1A] antialiased font-sans">
+		<PromoTickerStrip :messages="tickerItems" />
+		<StoreNavbar @search="handleSearch" @select-category="handleCategorySelect" />
+
+		<main class="max-w-6xl mx-auto w-full py-4 sm:py-6 px-4 sm:px-6 flex-1 space-y-4">
+			<div class="flex items-center justify-between">
+				<Breadcrumbs :items="breadcrumbItems" />
+				<NuxtLink to="/"
+					class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#141E1A] hover:text-[#E8750D] transition-colors">
+					<ArrowLeft :size="13" /> Back to Catalog
+				</NuxtLink>
+			</div>
+
+			<div class="grid lg:grid-cols-12 gap-8 items-start">
+				<!-- Left: Form Steps (7 Cols) -->
+				<div class="lg:col-span-7 space-y-6">
+
+					<!-- Pure Digital eBook Notice -->
+					<div v-if="hasDigitalItems && !hasPhysicalItems"
+						class="bg-[#FFF7ED] border border-[#FFEDD5] rounded-2xl p-4 flex items-center gap-3.5 text-xs text-[#C25E00] shadow-soft">
+						<div
+							class="w-9 h-9 rounded-full bg-[#FFEDD5] text-[#C25E00] flex items-center justify-center flex-shrink-0">
+							<Download :size="18" />
+						</div>
+						<div>
+							<strong class="font-bold text-[#141E1A] block">Instant Digital Delivery</strong>
+							<span class="text-[#5F6964]">
+								Your eBook download links are unlocked immediately upon payment confirmation.
+							</span>
+						</div>
+					</div>
+
+					<!-- Step 1: Customer Details -->
+					<section aria-labelledby="step-contact-heading"
+						class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-5">
+						<div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+							<span
+								class="w-6 h-6 rounded-full bg-[#141E1A] text-white text-xs font-mono font-bold flex items-center justify-center shadow-xs">
+								1
+							</span>
+							<h2 id="step-contact-heading"
+								class="font-display text-base sm:text-lg font-bold text-[#141E1A]">
+								Reader &amp; Contact Details
+							</h2>
+						</div>
+
+						<div class="space-y-4">
+							<!-- Full Name -->
+							<div class="space-y-1.5">
+								<label class="text-xs font-semibold text-[#141E1A]">Full Name *</label>
+								<div class="relative flex items-center">
+									<User :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
+									<input v-model="customerName" type="text" placeholder="e.g. Amani Wanjiku"
+										class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400"
+										required />
+								</div>
+							</div>
+
+							<!-- Phone & Email -->
+							<div class="grid sm:grid-cols-2 gap-4">
+								<div class="space-y-1.5">
+									<label class="text-xs font-semibold text-[#141E1A]">M-Pesa Phone Number *</label>
+									<div class="relative flex items-center">
+										<Phone :size="15"
+											class="absolute left-3.5 text-slate-400 pointer-events-none" />
+										<input v-model="customerPhone" type="tel" placeholder="07XXXXXXXX"
+											class="w-full pl-10 pr-20 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 font-mono text-[#141E1A] transition-all placeholder:text-slate-400"
+											required />
+										<span v-if="detectedCarrier"
+											class="absolute right-2.5 text-[9px] font-mono font-extrabold uppercase px-1.5 py-0.5 rounded-md tracking-wider"
+											:class="{
+                        'bg-emerald-100 text-emerald-950': detectedCarrier === 'safaricom',
+                        'bg-red-100 text-red-950': detectedCarrier === 'airtel',
+                        'bg-amber-100 text-amber-950': detectedCarrier === 'telkom',
+                      }">
+											{{ detectedCarrier }}
+										</span>
+									</div>
+								</div>
+
+								<div class="space-y-1.5">
+									<label class="text-xs font-semibold text-[#141E1A]">Email Address (For eBook
+										Delivery)</label>
+									<div class="relative flex items-center">
+										<Mail :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
+										<input v-model="customerEmail" type="email" placeholder="name@email.com"
+											class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400" />
+									</div>
+								</div>
+							</div>
+						</div>
+					</section>
+
+					<!-- Step 2: Physical Delivery with GPS Pin -->
+					<section v-if="hasPhysicalItems" aria-labelledby="step-fulfillment-heading"
+						class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-5">
+						<div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+							<span
+								class="w-6 h-6 rounded-full bg-[#141E1A] text-white text-xs font-mono font-bold flex items-center justify-center shadow-xs">
+								2
+							</span>
+							<h2 id="step-fulfillment-heading"
+								class="font-display text-base sm:text-lg font-bold text-[#141E1A]">
+								Fulfillment &amp; Delivery Destination
+							</h2>
+						</div>
+
+						<DeliveryTypeStep v-model="deliveryType" />
+
+						<div v-if="deliveryType === 'delivery'" class="space-y-4 pt-2">
+							<div class="space-y-1.5">
+								<label class="text-xs font-semibold text-[#141E1A]">Estate / Neighborhood *</label>
+								<div class="relative flex items-center">
+									<MapPin :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
+									<input v-model="estate" type="text"
+										placeholder="e.g. Parklands, Kilimani, Westlands, South C, Roysambu"
+										class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400"
+										required />
+								</div>
+							</div>
+
+							<!-- Map Pin + Geolocation Button -->
+							<div class="space-y-2">
+								<div class="flex items-center justify-between gap-2 pb-1">
+									<label class="text-[11px] font-semibold text-[#5F6964] flex items-center gap-1.5">
+										<MapPin :size="12" class="text-[#E8750D]" />
+										<span>Drop-off Pin (calculated from {{ HUB_COORDS.name }}):</span>
+									</label>
+
+									<button type="button"
+										class="px-3 py-1.5 rounded-xl bg-[#FFF7ED] hover:bg-[#FFEDD5] border border-[#FFEDD5] text-[#C25E00] text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 flex-shrink-0"
+										:disabled="isLocatingCustomer" @click="handleUseCustomerLocation">
+										<RefreshCw v-if="isLocatingCustomer" :size="12" class="animate-spin" />
+										<Navigation v-else :size="12" class="text-[#E8750D]" />
+										<span>{{ isLocatingCustomer ? 'Locating...' : 'Use My Current Location'
+											}}</span>
+									</button>
+								</div>
+
+								<LeafletPinPicker :lat="customerLat" :lng="customerLng"
+									@update:location="handleMapPinUpdate" />
+							</div>
+
+							<!-- Building & Door Details -->
+							<div class="grid sm:grid-cols-2 gap-4">
+								<div class="space-y-1.5">
+									<label class="text-xs font-semibold text-[#141E1A]">Building / Landmark</label>
+									<div class="relative flex items-center">
+										<Building :size="15"
+											class="absolute left-3.5 text-slate-400 pointer-events-none" />
+										<input v-model="landmark" type="text"
+											placeholder="e.g. Near Aga Khan, Chaka Place"
+											class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] transition-all text-[#141E1A] placeholder:text-slate-400" />
+									</div>
+								</div>
+
+								<div class="space-y-1.5">
+									<label class="text-xs font-semibold text-[#141E1A]">House / Apartment #</label>
+									<div class="relative flex items-center">
+										<Home :size="15" class="absolute left-3.5 text-slate-400 pointer-events-none" />
+										<input v-model="houseNumber" type="text" placeholder="e.g. Flat 3B, 2nd Floor"
+											class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] transition-all text-[#141E1A] placeholder:text-slate-400" />
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- Store Pickup Info -->
+						<div v-else
+							class="p-4 bg-slate-50 rounded-xl border border-slate-200/80 text-xs text-[#5F6964] space-y-1">
+							<span class="font-bold text-[#141E1A] block">Pickup Hub:</span>
+							<p>{{ HUB_COORDS.name }}{{ HUB_COORDS.address ? ` — ${HUB_COORDS.address}` : '' }}</p>
+							<span class="text-[11px] text-emerald-800 font-semibold block pt-1">
+								âœ“ Ready for collection within 2 hours of payment confirmation.
+							</span>
+						</div>
+					</section>
+
+					<!-- Step 3: Payment Channel Selection -->
+					<section aria-labelledby="step-payment-heading"
+						class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-5">
+						<div class="flex items-center gap-3 pb-3.5 border-b border-slate-100">
+							<span
+								class="w-6 h-6 rounded-full bg-[#141E1A] text-white text-xs font-mono font-bold flex items-center justify-center shadow-xs">
+								{{ hasPhysicalItems ? '3' : '2' }}
+							</span>
+							<h2 id="step-payment-heading"
+								class="font-display text-base sm:text-lg font-bold text-[#141E1A]">
+								Payment Method
+							</h2>
+						</div>
+
+						<div class="space-y-3.5">
+							<!-- OPTION A: DIRECT MANUAL M-PESA TILL -->
+							<label v-if="manualMpesaEnabled"
+								class="border rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5 cursor-pointer transition-all relative overflow-hidden"
+								:class="paymentMethod === 'mpesa_manual'
+                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
+                  : 'border-slate-200 bg-white hover:border-slate-300'">
+								<div class="flex items-start gap-3.5">
+									<input type="radio" value="mpesa_manual" v-model="paymentMethod" class="sr-only" />
+									<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
+										:class="paymentMethod === 'mpesa_manual' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
+										<CheckCircle2 :size="19" />
+									</div>
+									<div class="flex-1 min-w-0">
+										<div class="flex items-center gap-2">
+											<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
+												Pay Directly to Buy Goods Till
+											</strong>
+											<span
+												class="bg-[#E8750D] text-white text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+												Instant
+											</span>
+										</div>
+										<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
+											Deposit to our store till number and paste your Safaricom transaction
+											confirmation code below.
+										</p>
+									</div>
+								</div>
+
+								<div v-if="paymentMethod === 'mpesa_manual' && manualMpesaEnabled"
+									class="pt-3 border-t border-orange-200/60 space-y-3 pl-0 sm:pl-13">
+									<!-- Till Number Copy Box -->
+									<div
+										class="bg-white rounded-xl p-3.5 border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+										<div class="space-y-0.5">
+											<span
+												class="text-[10px] uppercase font-mono font-bold text-[#5F6964] tracking-widest block">
+												Lipa Na M-Pesa â€¢ Buy Goods Till
+											</span>
+											<div class="flex items-baseline gap-2">
+												<span class="font-mono text-xl font-bold text-[#141E1A] tracking-wider">
+													{{ STORE_TILL_NUMBER }}
+												</span>
+												<span v-if="STORE_TILL_NAME" class="text-xs font-semibold text-[#5F6964]">({{ STORE_TILL_NAME }})</span>
+											</div>
+										</div>
+
+										<button type="button"
+											class="px-3.5 py-2 bg-slate-100 hover:bg-[#E8750D] hover:text-white rounded-xl text-xs font-bold font-sans transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+											@click="copyTillNumber">
+											<component :is="isTillCopied ? Check : Copy" :size="13"
+												:class="isTillCopied ? 'text-emerald-700' : 'text-[#141E1A]'" />
+											<span>{{ isTillCopied ? 'Copied!' : 'Copy Till' }}</span>
+										</button>
+									</div>
+
+									<!-- Reference Code Input -->
+									<div class="space-y-1.5">
+										<label
+											class="text-xs font-bold text-[#141E1A] flex items-center justify-between">
+											<span>Safaricom Confirmation Code *</span>
+											<span class="text-[10px] text-[#5F6964] font-normal">Found in your M-Pesa
+												SMS</span>
+										</label>
+										<input v-model="mpesaCode" type="text" placeholder="e.g. SH12AB34CD"
+											class="w-full px-3.5 py-3 bg-white border border-slate-200 rounded-xl text-sm font-mono font-bold uppercase tracking-widest outline-none focus:border-[#E8750D] focus:ring-2 focus:ring-[#E8750D]/10 transition-all text-[#141E1A] placeholder:text-slate-400"
+											required />
+									</div>
+								</div>
+							</label>
+							<!-- OPTION B: AUTOMATED DARAJA STK PUSH -->
+							<label
+								class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
+								:class="paymentMethod === 'mpesa'
+                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
+                  : 'border-slate-200 bg-white hover:border-slate-300'">
+								<input type="radio" value="mpesa" v-model="paymentMethod" class="sr-only" />
+								<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
+									:class="paymentMethod === 'mpesa' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
+									<Zap :size="19" />
+								</div>
+								<div>
+									<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
+										Automated M-Pesa STK Push
+									</strong>
+									<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
+										Dispatches an automated PIN prompt to your Safaricom mobile handset.
+									</p>
+								</div>
+							</label>
+
+							<!-- OPTION C: PAYSTACK HOSTED CHECKOUT -->
+						<label v-if="paystackEnabled"
+							class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
+							:class="paymentMethod === 'paystack'
+                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
+                  : 'border-slate-200 bg-white hover:border-slate-300'">
+							<input type="radio" value="paystack" v-model="paymentMethod" class="sr-only" />
+							<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
+								:class="paymentMethod === 'paystack' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
+								<CreditCard :size="19" />
+							</div>
+							<div>
+								<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
+									Pay with Paystack
+								</strong>
+								<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
+									You will be redirected to Paystack's secure checkout to complete payment. Your email is required.
+								</p>
+							</div>
+						</label>
+
+						<!-- OPTION D: PAY ON DELIVERY (HARDCOPY ONLY) -->
+							<label v-if="hasPhysicalItems"
+								class="border rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 cursor-pointer transition-all"
+								:class="paymentMethod === 'mpesa_cash'
+                  ? 'border-[#E8750D] bg-[#FFF7ED] shadow-xs ring-1 ring-[#E8750D]/30'
+                  : 'border-slate-200 bg-white hover:border-slate-300'">
+								<input type="radio" value="mpesa_cash" v-model="paymentMethod" class="sr-only" />
+								<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 transition-colors"
+									:class="paymentMethod === 'mpesa_cash' ? 'bg-[#FFEDD5] text-[#C25E00]' : 'bg-slate-100 text-slate-500'">
+									<CreditCard :size="19" />
+								</div>
+								<div>
+									<strong class="text-xs sm:text-sm font-bold text-[#141E1A] block">
+										{{ payOnDeliveryLabel }}
+									</strong>
+									<p class="text-xs text-[#5F6964] mt-0.5 leading-relaxed">
+										Settle via M-Pesa or cash upon physical collection of your print copies.
+									</p>
+								</div>
+							</label>
+						</div>
+
+						<!-- Notes -->
+						<div class="space-y-1.5 pt-2">
+							<label class="text-xs font-semibold text-[#141E1A]">Delivery Instructions (Optional)</label>
+							<div class="relative flex items-start">
+								<FileText :size="15"
+									class="absolute left-3.5 top-3 text-slate-400 pointer-events-none" />
+								<textarea v-model="notes" rows="2"
+									placeholder="e.g. Leave with building security, call upon gate arrival..."
+									class="w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm outline-none focus:bg-white focus:border-[#E8750D] transition-all text-[#141E1A] placeholder:text-slate-400 resize-none" />
+							</div>
+						</div>
+					</section>
+				</div>
+
+				<!-- Right: Order Summary Sidebar (5 Cols) -->
+				<div
+					class="lg:col-span-5 bg-white rounded-2xl shadow-card border border-slate-200/80 p-6 sm:p-7 space-y-6 sticky top-24">
+					<div class="pb-3.5 border-b border-slate-100 flex justify-between items-center">
+						<h3 class="font-display font-bold text-base sm:text-lg text-[#141E1A]">Order Summary</h3>
+						<span class="text-xs font-semibold font-mono text-[#5F6964]">{{ totalItems }} edition(s)</span>
+					</div>
+
+					<!-- Items Breakdown -->
+					<div class="space-y-3.5 max-h-72 overflow-y-auto divide-y divide-slate-100 pr-1">
+						<div v-for="item in items" :key="`${item.productId}-${item.formatId}`"
+							class="pt-3 first:pt-0 flex gap-3.5 items-center">
+							<div
+								class="w-12 h-16 bg-slate-50 rounded-lg border border-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center shadow-2xs">
+								<img v-if="item.coverUrl" :src="item.coverUrl" :alt="item.title"
+									class="w-full h-full object-cover" />
+								<ShoppingBag v-else :size="18" class="text-slate-400 opacity-40" />
+							</div>
+							<div class="flex-1 min-w-0 space-y-0.5">
+								<h4 class="text-xs sm:text-sm font-bold text-[#141E1A] truncate">{{ item.title }}</h4>
+								<div class="flex items-center gap-2 text-[10px] text-[#5F6964]">
+									<span
+										class="font-mono font-bold uppercase text-[#C25E00] bg-[#FFF7ED] px-1.5 py-0.2 rounded">
+										{{ item.format === 'hardcopy' ? 'Hardcopy' : `eBook
+										(${item.format.toUpperCase()})` }}
+									</span>
+									<span>â€¢ Qty: {{ item.quantity }}</span>
+								</div>
+							</div>
+							<span class="text-xs sm:text-sm font-bold text-[#141E1A] font-mono tabular-figure">
+								{{ formatCurrency(item.price * item.quantity) }}
+							</span>
+						</div>
+					</div>
+
+					<!-- Totals -->
+					<div class="space-y-2.5 border-t border-slate-100 pt-4 text-xs">
+						<div class="flex justify-between text-[#5F6964] font-medium">
+							<span>Books Subtotal</span>
+							<span class="font-semibold text-[#141E1A] font-mono tabular-figure">{{
+								formatCurrency(subtotal) }}</span>
+						</div>
+
+						<div class="flex justify-between text-[#5F6964] font-medium">
+							<span>Delivery Fee (from Diamond Mall)</span>
+							<span v-if="!hasPhysicalItems || deliveryType === 'pickup'"
+								class="text-emerald-800 font-bold font-mono">
+								FREE
+							</span>
+							<span v-else-if="deliveryFeeStatus === 'known'"
+								class="font-semibold text-[#141E1A] font-mono tabular-figure">
+								{{ formatCurrency(deliveryFee) }}
+							</span>
+							<span v-else class="text-[#5F6964] italic">To be confirmed</span>
+						</div>
+
+						<div class="flex justify-between items-baseline pt-3 border-t border-slate-100 text-base">
+							<span class="font-bold text-[#141E1A]">Total Bill</span>
+							<span
+								class="font-display font-extrabold text-xl sm:text-2xl text-[#141E1A] font-mono tabular-figure">
+								{{ formatCurrency(totalToPay) }}
+							</span>
+						</div>
+					</div>
+
+					<!-- Error Alert -->
+					<div v-if="formError"
+						class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-start gap-2.5">
+						<AlertCircle :size="16" class="flex-shrink-0 mt-0.5" />
+						<span>{{ formError }}</span>
+					</div>
+
+					<!-- Checkout Action -->
+					<button type="button"
+						class="w-full bg-gradient-to-b from-[#F07514] via-[#E86C0E] to-[#D85F06] hover:from-[#E86C0E] hover:to-[#C85202] text-white font-sans font-bold text-xs uppercase tracking-wider py-4 px-6 rounded-xl shadow-medium hover:shadow-high transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
+						:disabled="!isFormValid || isSubmitting" @click="handlePlaceOrder">
+						<span v-if="isSubmitting"
+							class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+						<span v-else>{{ submitButtonLabel }}</span>
+					</button>
+
+					<div class="flex items-center justify-center gap-2 text-[11px] text-[#5F6964] pt-1">
+						<ShieldCheck :size="14" class="text-emerald-700 flex-shrink-0" />
+						<span>Instant Digital Fulfillment &amp; Verified Delivery</span>
+					</div>
+				</div>
+			</div>
+		</main>
+
+		<ToastContainer />
+	</div>
+</template>
+</file>
+
 <file path="assets/css/main.css">
 /* =============================================================================
    ebookreads/assets/css/main.css
@@ -18460,7 +18464,7 @@ useHead({
     { property: 'og:image', content: bookImage },
     { property: 'og:image:alt', content: computed(() => bookForSeo.value ? `Cover for ${bookForSeo.value.name}` : 'Book cover') },
     { property: 'og:site_name', content: 'Flemela Bookstore' },
-    { property: 'og:price:amount', computed(() => bookForSeo.value ? bookForSeo.value.price.toString() : '0') },
+    { property: 'og:price:amount', content: computed(() => bookForSeo.value ? bookForSeo.value.price.toString() : '0') },
     { property: 'og:price:currency', content: 'KES' },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: computed(() => bookForSeo.value ? `${bookForSeo.value.name} — Flemela Bookstore` : 'Book Not Found') },

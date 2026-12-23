@@ -22,11 +22,13 @@ import StoreNavbar from '~/components/storefront/StoreNavbar.vue';
 import Breadcrumbs from '~/components/storefront/Breadcrumbs.vue';
 import ToastContainer from '~/components/ui/ToastContainer.vue';
 import { useToast } from '~/composables/useToast';
+import { useCart } from '~/composables/useCart';
 import { normalizeKenyanPhone, isValidKenyanPhone, buildWhatsAppLink } from '~/utils/phone';
 
 const route = useRoute();
 const router = useRouter();
 const { push: pushToast } = useToast();
+const { clearCart } = useCart();
 
 const orderId = computed(() => (route.query.orderId as string) || '');
 const phoneParam = computed(() => (route.query.phone as string) || '');
@@ -169,6 +171,11 @@ async function fetchStatus(phoneToUse = activePhone.value): Promise<void> {
     });
     orderData.value = data;
 
+    if (data.paymentStatus === 'paid' && sessionStorage.getItem('flemela_pending_paystack_order') === data.orderId) {
+      clearCart();
+      sessionStorage.removeItem('flemela_pending_paystack_order');
+    }
+
     if (data.paymentStatus === 'paid' && data.downloads && data.downloads.length > 0 && !hasTriggeredAutoDownload.value) {
       triggerAutomaticDownload(data.downloads[0]);
     }
@@ -222,7 +229,14 @@ function startTimers(): void {
   }
   if (!isCashOrder.value && !isPaymentPaid.value && !isPaymentFailed.value) {
     pollAttempts.value = 0;
-    pollInterval = setInterval(() => fetchStatus(), 3500);
+    pollInterval = setInterval(() => {
+      if (isPaystackOrder.value && pollAttempts.value % 5 === 0) {
+        pollAttempts.value++;
+        verifyPaystackReturn(true);
+      } else {
+        fetchStatus();
+      }
+    }, 3500);
   }
 }
 
@@ -240,6 +254,7 @@ function stopTimers(): void {
 async function handleManualCheckStatus(): Promise<void> {
   isCheckingStatus.value = true;
   try {
+    if (isPaystackOrder.value) await verifyPaystackReturn(true);
     await fetchStatus();
     if (orderData.value?.paymentStatus === 'paid') {
       pushToast({ message: 'Payment confirmed! Digital items unlocked.', variant: 'success' });
@@ -308,8 +323,8 @@ async function handleRetryOrSwitchPayment(): Promise<void> {
   }
 }
 
-async function verifyPaystackReturn(): Promise<void> {
-  const reference = paystackReturnReference.value || orderData.value?.paystackReference;
+async function verifyPaystackReturn(silent = false): Promise<void> {
+  const reference = orderData.value?.paystackReference || paystackReturnReference.value;
   if (!orderId.value || !reference || isVerifyingPaystack.value) return;
 
   isVerifyingPaystack.value = true;
@@ -321,11 +336,11 @@ async function verifyPaystackReturn(): Promise<void> {
     await fetchStatus();
     if (orderData.value?.paymentStatus === 'paid') {
       pushToast({ message: 'Paystack payment confirmed!', variant: 'success' });
-    } else {
+    } else if (!silent) {
       pushToast({ message: 'Payment is still processing. We will keep checking.', variant: 'info' });
     }
   } catch (err: any) {
-    pushToast({
+    if (!silent) pushToast({
       message: err.data?.message || err.statusMessage || 'Could not verify Paystack payment yet',
       variant: 'error',
     });
@@ -379,7 +394,7 @@ const whatsappHelpUrl = computed(() => {
     return buildWhatsAppLink('Hello Flemela Bookstore Concierge, I need assistance with my book order.');
   }
   const orderRef = orderData.value.orderId.slice(0, 8).toUpperCase();
-  const paymentRef = orderData.value.paymentReference ? ` (M-Pesa Ref: ${orderData.value.paymentReference})` : '';
+  const paymentRef = orderData.value.paymentReference ? ` (${orderData.value.paymentMethod === 'paystack' ? 'Paystack' : 'M-Pesa'} Ref: ${orderData.value.paymentReference})` : '';
   const text = `Hello Flemela Bookstore Concierge, I need assistance with Order #${orderRef}${paymentRef}. Customer: ${orderData.value.customerName}.`;
   return buildWhatsAppLink(text);
 });
@@ -426,11 +441,17 @@ const whatsappHelpUrl = computed(() => {
 							class="pt-3 border-t border-orange-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
 							<div class="flex items-center gap-2 font-medium text-[#5F6964]">
 								<span class="w-2 h-2 rounded-full bg-[#E8750D] animate-pulse" />
-								<span>Listening for Paystack confirmation...</span>
+								<span>{{ orderData?.paystackAttemptStatus === 'failed' ? 'That attempt did not go through.' : 'Listening for Paystack confirmation...' }}</span>
 							</div>
 
 							<div class="flex items-center gap-2">
-								<button v-if="paystackCheckoutUrl" type="button"
+								<button v-if="orderData?.paystackAttemptStatus === 'failed'" type="button"
+									class="px-3 py-1.5 bg-[#E8750D] hover:bg-[#C25E00] text-white rounded-lg font-bold transition-colors cursor-pointer text-xs"
+									@click="recoveryMethod = 'paystack'; showPaymentRecovery = true">
+									Try Again
+								</button>
+
+								<button v-else-if="paystackCheckoutUrl" type="button"
 									class="px-3 py-1.5 bg-[#E8750D] hover:bg-[#C25E00] text-white rounded-lg font-bold transition-colors cursor-pointer text-xs"
 									@click="resumePaystackCheckout">
 									Resume Paystack Checkout
